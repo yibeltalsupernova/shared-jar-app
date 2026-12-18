@@ -1,0 +1,11 @@
+# Psychology & Tone Guide
+- **Core Principle:** Neutral, calm, zero-shame, zero-surveillance. The app carries the awkwardness so neither partner has to act like a "money cop."
+- **Approved Terminology:**
+  - Use "Safety Reserve" (never "Emergency Panic Fund")
+  - Use "Refill Plan" (never "Debt" or "Shortfall Penalty")
+  - Use "Renewal Checkpoint" (never "Waste Tracker" or "Bad Spending")
+  - Use "Personal Allowance" (never "Unmonitored Account")
+- **Copy Rules:**
+  - Never use red/green alarm colors or blaming words ("you overspent", "your fault").
+  - Frame every alert as a forward-looking adjustment ("Want to refill over 4 months or 6 months?").
+  - Keep check-in prompts short (under 10 minutes to complete).
