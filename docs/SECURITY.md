@@ -148,7 +148,8 @@ The test suite must run under authenticated role contexts and verify:
 11. Invalid ownership transfers fail.
 12. Concurrent ownership transfer is serialized by household row lock.
 13. Owner/member consistency constraint rejects inconsistent privileged writes.
-14. Successful ownership transfer leaves exactly one active owner matching the household row.
+14. DELETE-trigger execution safely reads OLD when NEW is unassigned and rejects removal of the only active owner.
+15. Successful ownership transfer leaves exactly one active owner matching the household row.
 
 Tests must use separate accounts in at least two households. UI-only checks are insufficient.
 
