@@ -144,10 +144,32 @@ if ($OwnBucket.Count -ne 1 -or $OwnEntries.Count -ne 1) { throw "FAIL: owner can
 ### Cross-member private write must be denied
 
 ~~~powershell
-try {
- Invoke-RestMethod -Method Post -Uri "$ProjectUrl/rest/v1/personal_entries" -Headers $MemberHeaders -ContentType "application/json" -Body (@{household_id=$HouseholdId;bucket_id=$OwnerAllowanceId;owner_user_id=$OwnerUserId;amount=999;note="cross-member probe"} | ConvertTo-Json)
- throw "FAIL: cross-member private insert succeeded"
-} catch { "Expected RLS/permission denial: $($_.Exception.Message)" }
+function Assert-ApiDenied {
+  param([string]$Label, [scriptblock]$Request)
+  try {
+    $null = & $Request
+    throw "REQUEST_SUCCEEDED"
+  } catch {
+    if ($_.Exception.Message -eq "REQUEST_SUCCEEDED") {
+      throw "FAIL: $Label unexpectedly succeeded"
+    }
+    $response = $_.Exception.Response
+    if ($null -eq $response) {
+      throw "FAIL: $Label did not return an HTTP response: $($_.Exception.Message)"
+    }
+    $status = [int]$response.StatusCode
+    if ($status -notin @(401,403)) {
+      throw "FAIL: $Label expected HTTP 401/403 but received $status"
+    }
+    "PASS: $Label denied with HTTP $status"
+  }
+}
+~~~
+
+~~~powershell
+Assert-ApiDenied "cross-member private insert" {
+  Invoke-RestMethod -Method Post -Uri "$ProjectUrl/rest/v1/personal_entries" -Headers $MemberHeaders -ContentType "application/json" -Body (@{household_id=$HouseholdId;bucket_id=$OwnerAllowanceId;owner_user_id=$OwnerUserId;amount=999;note="cross-member probe"} | ConvertTo-Json)
+}
 ~~~
 
 ### Private ledger must not create shared activity
@@ -164,24 +186,21 @@ if (@($ActivityAfter | Where-Object {$_.entity_id -eq $MemberAllowanceId}).Count
 ### Direct balance/ledger writes must fail; RPC path must work
 
 ~~~powershell
-try {
- Invoke-RestMethod -Method Patch -Uri "$ProjectUrl/rest/v1/buckets?id=eq.$SharedFixedId" -Headers $OwnerHeaders -ContentType "application/json" -Body (@{balance=999} | ConvertTo-Json)
- throw "FAIL: direct balance update succeeded"
-} catch { "Expected direct-balance denial: $($_.Exception.Message)" }
+Assert-ApiDenied "direct bucket balance update" {
+  Invoke-RestMethod -Method Patch -Uri "$ProjectUrl/rest/v1/buckets?id=eq.$SharedFixedId" -Headers $OwnerHeaders -ContentType "application/json" -Body (@{balance=999} | ConvertTo-Json)
+}
 
-try {
- Invoke-RestMethod -Method Post -Uri "$ProjectUrl/rest/v1/bucket_transactions" -Headers $OwnerHeaders -ContentType "application/json" -Body (@{household_id=$HouseholdId;bucket_id=$SharedFixedId;actor_user_id=$OwnerUserId;amount=10;transaction_type="adjustment"} | ConvertTo-Json)
- throw "FAIL: direct ledger insert succeeded"
-} catch { "Expected direct-ledger denial: $($_.Exception.Message)" }
+Assert-ApiDenied "direct bucket ledger insert" {
+  Invoke-RestMethod -Method Post -Uri "$ProjectUrl/rest/v1/bucket_transactions" -Headers $OwnerHeaders -ContentType "application/json" -Body (@{household_id=$HouseholdId;bucket_id=$SharedFixedId;actor_user_id=$OwnerUserId;amount=10;transaction_type="adjustment"} | ConvertTo-Json)
+}
 
 # Member's own Personal Allowance RPC must succeed.
 Invoke-RestMethod -Method Post -Uri "$ProjectUrl/rest/v1/rpc/post_bucket_transaction" -Headers $MemberHeaders -ContentType "application/json" -Body (@{p_household_id=$HouseholdId;p_bucket_id=$MemberAllowanceId;p_amount=-1;p_transaction_type="spend";p_memo="authorized private RPC"} | ConvertTo-Json)
 
 # Member must not post to a shared bucket.
-try {
- Invoke-RestMethod -Method Post -Uri "$ProjectUrl/rest/v1/rpc/post_bucket_transaction" -Headers $MemberHeaders -ContentType "application/json" -Body (@{p_household_id=$HouseholdId;p_bucket_id=$SharedFixedId;p_amount=1;p_transaction_type="allocation";p_memo="unauthorized shared RPC"} | ConvertTo-Json)
- throw "FAIL: member posted to shared bucket"
-} catch { "Expected member shared-bucket denial: $($_.Exception.Message)" }
+Assert-ApiDenied "member posting to shared bucket" {
+  Invoke-RestMethod -Method Post -Uri "$ProjectUrl/rest/v1/rpc/post_bucket_transaction" -Headers $MemberHeaders -ContentType "application/json" -Body (@{p_household_id=$HouseholdId;p_bucket_id=$SharedFixedId;p_amount=1;p_transaction_type="allocation";p_memo="unauthorized shared RPC"} | ConvertTo-Json)
+}
 
 # Owner's shared-bucket RPC must succeed.
 Invoke-RestMethod -Method Post -Uri "$ProjectUrl/rest/v1/rpc/post_bucket_transaction" -Headers $OwnerHeaders -ContentType "application/json" -Body (@{p_household_id=$HouseholdId;p_bucket_id=$SharedFixedId;p_amount=1;p_transaction_type="allocation";p_memo="authorized shared RPC"} | ConvertTo-Json)
@@ -195,9 +214,12 @@ In Project Settings → API → Exposed schemas, confirm private is NOT listed. 
 
 ~~~powershell
 try {
- Invoke-RestMethod -Method Post -Uri "$ProjectUrl/rest/v1/rpc/is_household_member" -Headers $MemberHeaders -ContentType "application/json" -Body (@{h_id=$HouseholdId} | ConvertTo-Json)
- throw "FAIL: private helper RPC is exposed"
-} catch { "Expected no PostgREST helper endpoint: $($_.Exception.Message)" }
+  $null = Invoke-RestMethod -Method Post -Uri "$ProjectUrl/rest/v1/rpc/is_household_member" -Headers $MemberHeaders -ContentType "application/json" -Body (@{h_id=$HouseholdId} | ConvertTo-Json)
+  throw "FAIL: private helper RPC is exposed"
+} catch {
+  if ($_.Exception.Message -eq "FAIL: private helper RPC is exposed") { throw }
+  "Expected no PostgREST helper endpoint: $($_.Exception.Message)"
+}
 ~~~
 
 A route-not-found/schema-cache response is expected; a successful boolean response is a failure.
