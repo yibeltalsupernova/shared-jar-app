@@ -1,6 +1,6 @@
 # Security and Privacy Model — Phase 3
 
-**Status:** T01–T13 SQL regression suite passed on a disposable Supabase PostgreSQL 17.12 project; PostgREST/API and two-session concurrency checks remain pending  
+**Status:** T01–T14 SQL regression suite passed on a disposable Supabase PostgreSQL 17.12 project; PostgREST/API and two-session concurrency checks remain pending  
 **Scope:** PostgreSQL authorization, row-level security, household membership, invitation lifecycle, balance ledger, and privacy boundaries.
 
 ## 1. Non-negotiable privacy rules
@@ -122,7 +122,7 @@ Because the token is stored rather than hashed, access to the database and owner
 Every client-callable privileged function must:
 
 - Use `SECURITY DEFINER` only when necessary.
-- Set a fixed safe search path (the Phase 3 RPCs use `SET search_path = public`).
+- Set a fixed safe search path (product RPCs use a fixed `public` path with schema-qualified objects; private RLS helpers use `SET search_path = pg_catalog, public`).
 - Validate `auth.uid()` internally; never trust a client-supplied actor identity.
 - Apply least-privilege logic and return only the minimum required information.
 - Have explicit `REVOKE` statements for `PUBLIC` and `anon`.
@@ -130,6 +130,18 @@ Every client-callable privileged function must:
 - Avoid dynamic SQL unless identifiers are strictly controlled and safely quoted.
 
 Internal trigger functions are not directly executable by client roles.
+
+## 8A. Internal RLS authorization helpers
+
+The helper functions `is_household_member(uuid)` and `is_household_owner(uuid)` are stored in the non-exposed `private` schema as `private.is_household_member` and `private.is_household_owner`.
+
+- Do not add `private` to Supabase Project Settings → API → Exposed schemas.
+- Revoke schema access from `PUBLIC` and `anon`; grant schema `USAGE` and helper `EXECUTE` only to `authenticated`, as RLS expressions need to invoke them in the requesting role.
+- Both functions are `STABLE SECURITY DEFINER`, use `SET search_path = pg_catalog, public`, and fully qualify the `public.members` table and `auth.uid()`.
+- Product RPCs and RLS policies call the helpers using the `private.` schema qualifier.
+- The helpers are not application endpoints and must not be directly exposed through PostgREST.
+
+Supabase Security Advisor should no longer list these two helpers as public RPCs. The remaining authenticated-callable SECURITY DEFINER warnings are the seven intended lifecycle/ledger RPCs and require separate review of their input validation and authorization checks.
 
 ## 9. Security test requirements
 
@@ -165,6 +177,6 @@ Tests must use separate accounts in at least two households. UI-only checks are 
 
 ## 11. Current status
 
-The corrected T01–T13 SQL regression suite completed without an uncaught SQL error on the disposable validation project using authenticated-role/JWT simulation. This verifies the tested SQL/RLS/grant paths but does not certify PostgREST behavior or the concurrent ownership-transfer race. The security gate remains open until those checks are completed.
+The corrected T01–T14 SQL regression suite completed without an uncaught SQL error on the disposable validation project using authenticated-role/JWT simulation. This verifies the tested SQL/RLS/grant paths but does not certify PostgREST behavior or the concurrent ownership-transfer race. The security gate remains open until those checks are completed.
 
-Supabase Security Advisor reports nine authenticated-callable SECURITY DEFINER functions: seven intentionally exposed lifecycle/ledger RPCs and the two authorization helpers used by RLS. The `anon` role has no EXECUTE privilege on these functions. The two public helper RPCs can reveal a caller-specific membership/ownership boolean for a supplied household UUID; review moving them to a non-exposed schema before production. See [PHASE3_VALIDATION.md](PHASE3_VALIDATION.md) for the exact environment and evidence.
+After the private-schema migration, Supabase Security Advisor reports seven authenticated-callable SECURITY DEFINER functions: the seven intended lifecycle/ledger RPCs. It no longer reports the two authorization helpers. The `anon` role has no schema usage or helper execute privileges. The `private` schema must still be confirmed absent from the project's API Exposed schemas before the PostgREST check. See [PHASE3_VALIDATION.md](PHASE3_VALIDATION.md) for exact environment and evidence.
