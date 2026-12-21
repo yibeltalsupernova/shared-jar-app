@@ -1,6 +1,6 @@
 # Security and Privacy Model — Phase 3
 
-**Status:** Phase 3 NOT PASSED. T01–T14 SQL regression suite, two-session ownership race, and private-helper route isolation passed on a disposable Supabase PostgreSQL 17.12 project; authenticated API checks are partially complete. Leaked-password protection is unavailable on the validation project's current Supabase plan.  
+**Status:** Phase 3 NOT PASSED. T01–T14 SQL regression suite, two-session ownership race, private-helper route isolation, and invitation authorization through real PostgREST access tokens passed on a disposable Supabase PostgreSQL 17.12 project; other authenticated API checks remain partially complete. Leaked-password protection is unavailable on the validation project's current Supabase plan.  
 **Scope:** PostgreSQL authorization, row-level security, household membership, invitation lifecycle, balance ledger, and privacy boundaries.
 
 ## 1. Non-negotiable privacy rules
@@ -159,15 +159,15 @@ A separate Security Advisor warning reports that leaked-password protection is d
 
 ### Invitation RPC verification — 2026-12-21
 
-On the disposable validation project, the connected database tool executed invitation RPC checks under the authenticated role with owner/member JWT claims:
+Database role/JWT simulation confirmed owner invitation creation and revocation succeed, while member creation and revocation are denied with SQLSTATE `42501`; member invitation visibility was zero rows.
 
-- Owner invitation creation succeeded and produced a seven-day invitation.
-- Member invitation creation was denied with SQLSTATE 42501.
-- Member invitation visibility was zero rows.
-- Member revocation was denied with SQLSTATE 42501.
-- Owner revocation succeeded and the stored invitation was confirmed revoked.
+A separate real PostgREST test used owner/member access tokens against the disposable validation project:
 
-These results verify database/RPC authorization under role/JWT simulation; they are not a substitute for PostgREST calls using real user access tokens. The test invitation is a revoked disposable fixture.
+- Member invitation listing returned zero rows.
+- Member revocation of an active invitation returned HTTP 403 with SQLSTATE `42501` and message `Invitation not found or not revocable by this user`.
+- Owner revocation of that same invitation succeeded. The RPC response body was empty, so success was verified independently in the database: `revoked_at = 2026-12-21 18:11:42.702188+00`.
+
+**Result:** Invitation member-list isolation and revocation authorization are verified through real authenticated API sessions. Owner creation and member create-denial remain supported by database role/JWT simulation, not PostgREST evidence. The invitation was a disposable validation record.
 
 ## 9. Security test requirements
 
@@ -203,6 +203,6 @@ Tests must use separate accounts in at least two households. UI-only checks are 
 
 ## 11. Current status
 
-The corrected T01–T14 SQL regression suite completed without an uncaught SQL error on the disposable validation project using authenticated-role/JWT simulation. The two-session ownership race passed, and the private helper PostgREST route returned HTTP 404 after the user confirmed the `private` schema is not exposed. Authenticated API checks remain partially complete. Leaked-password protection is unavailable on the current validation-project plan and remains a documented pre-launch hardening item. The security gate remains open.
+The corrected T01–T14 SQL regression suite completed without an uncaught SQL error on the disposable validation project using authenticated-role/JWT simulation. The two-session ownership race passed, and the private helper PostgREST route returned HTTP 404 after the user confirmed the `private` schema is not exposed. Invitation member-list isolation and revocation authorization also passed through real authenticated PostgREST sessions; other authenticated API checks remain partially complete. Leaked-password protection is unavailable on the current validation-project plan and remains a documented pre-launch hardening item. The security gate remains open.
 
 After the private-schema migration, Supabase Security Advisor reports seven authenticated-callable SECURITY DEFINER functions: the seven intended lifecycle/ledger RPCs. It no longer reports the two authorization helpers. The `anon` role has no schema usage or helper execute privileges. The `private` schema must still be confirmed absent from the project's API Exposed schemas before the PostgREST check. See [PHASE3_VALIDATION.md](PHASE3_VALIDATION.md) for exact environment and evidence.
