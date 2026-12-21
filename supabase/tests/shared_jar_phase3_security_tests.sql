@@ -338,4 +338,20 @@ begin
 end; $$;
 reset role;
 
+
+-- T13: DELETE trigger path uses OLD JSON safely when NEW is unassigned.
+do $owner_delete_test$
+declare f record; a record;
+begin
+  select * into f from test_fixtures; select * into a from test_ids;
+  begin
+    delete from public.members
+    where household_id=f.household_b and user_id=a.owner_b and role='owner';
+    set constraints households_owner_consistency, members_owner_consistency immediate;
+    raise exception 'SECURITY TEST FAILED: deleting the only active owner unexpectedly passed';
+  exception when check_violation then
+    set constraints all deferred;
+  end;
+end; $owner_delete_test$;
+
 rollback;
