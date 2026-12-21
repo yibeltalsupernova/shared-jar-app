@@ -100,6 +100,24 @@ group by h.id,h.owner_user_id;
 
 Pass only if target_is_household_owner=true, active_owner_count=1, matching_owner_count=1. B returning success or not blocking is a failure.
 
+### Restore the original owner before the API tests
+
+The race intentionally changes the owner to the member. Record the successful race evidence first, then transfer ownership back so the API section's owner/member expectations are valid:
+
+~~~sql
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','MEMBER_USER_UUID',true);
+select set_config('request.jwt.claims',json_build_object('sub','MEMBER_USER_UUID','role','authenticated')::text,true);
+select public.transfer_household_ownership(
+ 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid,
+ 'OWNER_USER_UUID'::uuid
+);
+commit;
+~~~
+
+Run this only after Session B has rolled back and the final race query has been recorded.
+
 ## 4. Authenticated PostgREST/API checks (PowerShell)
 
 Get the project URL and publishable key (or legacy anon key) from Project Settings → API. Do not use service_role, secret keys, or database passwords.
@@ -169,6 +187,14 @@ function Assert-ApiDenied {
 ~~~powershell
 Assert-ApiDenied "cross-member private insert" {
   Invoke-RestMethod -Method Post -Uri "$ProjectUrl/rest/v1/personal_entries" -Headers $MemberHeaders -ContentType "application/json" -Body (@{household_id=$HouseholdId;bucket_id=$OwnerAllowanceId;owner_user_id=$OwnerUserId;amount=999;note="cross-member probe"} | ConvertTo-Json)
+}
+~~~
+
+The member must also be unable to post through the RPC to the owner's private allowance:
+
+~~~powershell
+Assert-ApiDenied "member posting to another user's Personal Allowance" {
+  Invoke-RestMethod -Method Post -Uri "$ProjectUrl/rest/v1/rpc/post_bucket_transaction" -Headers $MemberHeaders -ContentType "application/json" -Body (@{p_household_id=$HouseholdId;p_bucket_id=$OwnerAllowanceId;p_amount=-1;p_transaction_type="spend";p_memo="cross-member private RPC probe"} | ConvertTo-Json)
 }
 ~~~
 
