@@ -1,6 +1,6 @@
 # Phase 3 — Database and Security Validation
 
-**Current status: READY FOR FORMAL PHASE 3 PASS SIGN-OFF — all current database/privacy completion criteria have evidence; the plan limitation, seven intended RPC warnings, and unused-index deferral have explicit dispositions**  
+**Current status: PHASE 3 PASSED — formally approved by the project owner on 2026-12-21. Phase 4 and Phase 5 remain PAUSED pending separate explicit approval.**  
 **Scope:** PostgreSQL schema, RLS, invitation/membership RPCs, ledger balance mutation, ownership integrity, and privacy.
 
 This document is the authoritative record of Phase 3 validation. Static review, file generation, and code inspection do not count as database test execution.
@@ -260,3 +260,24 @@ All Phase 3 completion-gate items are now supported by recorded evidence: clean 
 **Recommendation: READY TO BE FORMALLY MARKED PHASE 3 PASSED**, subject to the project owner's explicit final sign-off. The accepted plan limitation and deferred index cleanup are documented dispositions, not unresolved Phase 3 functional blockers. No Production changes were made.
 
 **Sequencing remains unchanged:** Phase 4 (repository/CI) and Phase 5 (application/UI) remain PAUSED until the user explicitly approves proceeding. A Phase 3 PASS decision does not itself authorize Phase 4 or Phase 5.
+
+
+## 4I. Formal Phase 3 PASS sign-off — 2026-12-21
+
+**Decision: PASSED.** The project owner explicitly approved formal closure of Phase 3 (Database and Security) on 2026-12-21. This sign-off records completion of the Phase 3 validation gate based on the disposable validation-project evidence and the privacy-surface review above.
+
+### Accepted and deferred findings
+
+1. **Accepted plan limitation — Leaked-Password Protection:** HaveIBeenPwned.org leaked-password protection could not be enabled because the current Supabase plan does not include the feature; Supabase reported that it is available on Pro Plans and up. The project owner accepts this as a documented plan-level limitation for this Phase 3 sign-off. No plan upgrade is authorized or performed. Revisit the control before Production launch if the plan changes or a separately reviewed alternative is approved.
+2. **Seven reviewed SECURITY DEFINER warnings — accepted:** The seven `authenticated_security_definer_function_executable` Advisor warnings relate to the intended signed-in RPC endpoints: `accept_household_invitation`, `create_household`, `create_household_invitation`, `post_bucket_transaction`, `remove_household_member`, `revoke_household_invitation`, and `transfer_household_ownership`. Review confirmed `anon` has no EXECUTE privilege, `authenticated` has the required EXECUTE privilege, all seven use fixed `search_path=pg_catalog, public`, and authorization checks are present. These warnings are accepted as reviewed design behavior; do not revoke the intended authenticated RPC access merely to silence the Advisor.
+3. **Unused indexes — cleanup deferred:** Do not drop indexes based on the mostly empty validation database. The earlier Advisor snapshot reported 18 unused-index findings; the latest read-only refresh on 2026-12-21 reported 9 current findings. Cleanup is deferred until representative data and realistic workload/query-plan evidence are available. The foreign-key indexes and RLS initialization-plan improvements remain in place.
+
+### Phase sequencing and environment boundary
+
+- **Phase 3 (Database and Security): PASSED** as of 2026-12-21.
+- **Phase 4 (Repository and CI): PAUSED.**
+- **Phase 5 (Application and UI): PAUSED.**
+- This Phase 3 sign-off is not authorization to begin Phase 4 or Phase 5. Work on Phase 4 must wait for the project owner's separate, explicit approval.
+- **Production boundary:** No Production project, schema, Auth configuration, or data was changed for this sign-off. All live validation evidence cited in this document was gathered against disposable validation project `hupcrduvrzbxzvzykjgb`.
+
+**Sign-off authority:** Explicit approval provided by the project owner in the project conversation on 2026-12-21.
