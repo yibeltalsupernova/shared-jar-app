@@ -308,3 +308,35 @@ Then delete the two test users in Authentication → Users. Do not delete Produc
 ## 8. Evidence required
 
 Record Session A success/lock hold, Session B visible block and 42501 rejection, final owner query, every API status and row count, the Exposed schemas setting, catalog output, and Security Advisor output. Phase 3 stays NOT PASSED until all live tests pass.
+
+
+## 4C. New-invitee invitation acceptance and privacy — completed 2026-12-21
+
+Use the already-authenticated invitee session and the owner-created invitation token from the same PowerShell session. Do not print or commit the token.
+
+Actual validation against disposable project `hupcrduvrzbxzvzykjgb`:
+
+- Invitee `invitee@test.local` authenticated successfully; Auth UUID: `c206a207-a5e9-4a65-9985-1692ae2a85c0`.
+- Owner-created invitation was restricted to the invitee email. Acceptance via `POST /rest/v1/rpc/accept_household_invitation` returned household UUID `aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa`.
+- Independent database verification confirmed the invitee's active `member` membership and the invitation's matching `accepted_by` plus non-null `accepted_at`.
+- Invitee bucket query: HTTP 200; exactly three shared buckets returned (Fixed Obligations, Safety Reserve, Future Goals), no private bucket returned.
+- The initial PowerShell count assertion gave a false failure; inspection of the raw HTTP response confirmed exactly three rows. Use raw response inspection if PowerShell array/scalar conversion makes a count assertion ambiguous.
+- Invitee personal-entry query: HTTP 200, response `[]`.
+- Invitee query for owner and removed-member private ledger bucket IDs: HTTP 200, response `[]`.
+- Duplicate acceptance of the same token: HTTP 400, SQLSTATE `22023`, message `Invitation is invalid, expired, revoked, or already used` (**PASS**). The first duplicate-test script could not read the exception's `ErrorDetails.Message`; the follow-up raw HTTP diagnostic captured the status and body.
+
+**Result: PASS** for authenticated acceptance, correct member role, shared visibility, private-entry and private-ledger isolation, and single-use invitation enforcement.
+
+## 4D. Current security findings and plan limitation — 2026-12-21
+
+- Seven Security Advisor `authenticated_security_definer_function_executable` warnings remain for intended signed-in RPC endpoints. The catalog was checked: `anon` has no EXECUTE; `authenticated` has EXECUTE; all seven use fixed `search_path=pg_catalog, public` and enforce authorization. Do not revoke authenticated execution merely to silence the warning; it would break the intended app RPC contract.
+- Security Advisor also reports `auth_leaked_password_protection`. Enabling HaveIBeenPwned.org protection was attempted in the validation project's Authentication → Attack Protection settings. Supabase returned: `Configuring leaked password protection via HaveIBeenPwned.org is available on Pro Plans and up.` This is a current-plan limitation, not a failed SQL/RLS test. **Do not upgrade Supabase now.** Keep it recorded as an Auth hardening item to resolve on a supported plan or through a separately reviewed, approved alternative before production launch.
+- Performance Advisor showed 18 unused-index suggestions on the nearly empty disposable project. Do not remove indexes based only on this result; review after representative workload. Earlier unindexed-FK and RLS initialization-plan findings were addressed by the performance migration.
+
+## 4E. Phase 3 / project sequencing gate — 2026-12-21
+
+The Phase 3 evidence listed in this document has passed in the disposable validation project, including SQL T01–T14, authenticated API privacy checks, invitation lifecycle, member removal, and two-session ownership-transfer concurrency.
+
+Phase 3 remains **NOT PASSED / not formally closed** pending final review of the documented completion criteria and explicit project approval. The leaked-password feature is a plan-level limitation; it is not a schema/RLS test failure. Any production launch must separately resolve or formally accept that Auth hardening item.
+
+**Phase 4 and Phase 5 remain PAUSED** until the user explicitly approves proceeding. **Do not modify Production.**
