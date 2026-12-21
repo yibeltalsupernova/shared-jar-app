@@ -1,6 +1,6 @@
 # Phase 3 — Database and Security Validation
 
-**Current status: PARTIALLY VALIDATED — SQL regression suite passed; concurrency and API checks pending**  
+**Current status: NOT PASSED — T01–T14 SQL suite passed; two-session concurrency and authenticated API checks pending**  
 **Scope:** PostgreSQL schema, RLS, invitation/membership RPCs, ledger balance mutation, ownership integrity, and privacy.
 
 This document is the authoritative record of Phase 3 validation. Static review, file generation, and code inspection do not count as database test execution.
@@ -39,7 +39,10 @@ Replace all documented placeholder UUIDs in the SQL test file with actual test a
 | Ownership transfer | Invalid transfers denied; successful transfer leaves one matching owner | PASS |
 | Ownership concurrency | Lock definition verified; true two-session race test still required | PENDING |
 | Privileged consistency | Inconsistent owner/member write rejected at commit, including DELETE trigger path | PASS |
-| Regression | Corrected GitHub SQL suite completed without uncaught SQL errors | PASS |
+| Regression | Corrected GitHub T01–T14 SQL suite completed without uncaught SQL errors after helper relocation | PASS |
+| Private helper isolation | Both helpers moved to private schema; no public helper functions; catalog grants verified | PASS |
+| Private schema API exposure | Confirm private is absent from Supabase API Exposed schemas and helper RPC route is unavailable | PENDING |
+| Authenticated PostgREST | Shared/private reads, private writes, activity isolation, direct mutation denial, and RPC paths | PENDING |
 
 ## 3. Test execution sequence
 
@@ -49,9 +52,11 @@ Replace all documented placeholder UUIDs in the SQL test file with actual test a
 4. Create test Auth users and replace placeholder IDs in the SQL security test file.
 5. Run the SQL test suite using the documented privileged setup and authenticated-role/JWT simulation.
 6. Run the ownership-transfer concurrency test using two independent database sessions. Start competing transfers against the same household and confirm serialization, authorization re-check after lock acquisition, and exactly one active owner at commit.
-7. Inspect the database after tests for unexpected rows, balance changes, leaked activity, or orphaned memberships.
-8. Record database version, migration commit, test commit, command/tool used, date, and complete pass/fail output in this document.
-9. Fix failures, rerun the entire suite, and preserve the evidence.
+7. Run the authenticated PostgREST/API checks using only the publishable/anon key and real Auth access tokens. Confirm private is not in API Exposed schemas.
+8. Record every API status/row count and advisor output.
+9. Inspect the database after tests for unexpected rows, balance changes, leaked activity, or orphaned memberships.
+10. Record database version, migration commit, test commit, command/tool used, date, and complete pass/fail output in this document.
+11. Fix failures, rerun the entire suite, and preserve the evidence.
 
 
 ## 4. Executed validation evidence — 2026-12-21
@@ -59,19 +64,22 @@ Replace all documented placeholder UUIDs in the SQL test file with actual test a
 **Disposable target:** Supabase project `Shared Jar - Phase 3 Validation`  
 **Project reference:** `hupcrduvrzbxzvzykjgb`  
 **Database:** PostgreSQL 17.12.0.010  
-**Migration history:** `20261221161836` (`shared_jar_phase3_revised_schema`) and `20261221162228` (`phase3_fk_indexes_and_rls_initplan`)  
-**Migration source blobs:** `c8470abd062f8591d43f12e1af92f1f00877a65a` (base schema) and `c98c86a78fdc0e17de6d993b3d68fd43fd278c60` (performance hardening)  
-**Security test source blob:** `a148c7bddec64e12fbffe2ae6cd9a4c61d57270b`
+**Migration history:** `20261221161836` (`shared_jar_phase3_revised_schema`), `20261221162228` (`phase3_fk_indexes_and_rls_initplan`), `20261221162742` (`move_rls_helpers_to_private_schema`), and `20261221162903` (`fix_private_helper_function_qualification`)  
+**Migration source blobs:** `c8470abd062f8591d43f12e1af92f1f00877a65a` (base schema), `c98c86a78fdc0e17de6d993b3d68fd43fd278c60` (performance hardening), `43809f57d2b4dbab315f03fe1f8e4b12af7d7894` (private helpers), and `bd1bd380b59bf30ed9f0b144048fb211a2951b66` (helper qualification correction)  
+**Security test source blob:** `56744463ac2c3346b37bee6468014ee428081275`
 
 Results:
 
 - The GitHub migration applied successfully to the new, empty validation project.
 - All ten expected application tables were present and had RLS enabled.
-- The corrected SQL regression suite (T01–T13) completed without an uncaught SQL error. Its final transaction rollback completed; the only returned row was the expected JWT setup output from the final test context.
+- The corrected SQL regression suite (T01–T14) completed without an uncaught SQL error after applying the private-helper migrations. Its final transaction rollback completed; the only returned row was the expected JWT setup output from the final test context.
 - The suite used four disposable Auth fixture users and authenticated-role/JWT claim simulation. Those users were deleted after the run; the validation database returned to zero application rows and zero fixture users.
 - The suite verifies SQL-level RLS/grants and RPC behavior. It does **not** replace a PostgREST/API request test with real signed-in sessions.
 - T09 verifies the transfer function contains `FOR UPDATE`; it is not a two-session race test. The true concurrent transfer test remains pending.
-- Supabase Security Advisor reported nine authenticated SECURITY DEFINER callable functions. These are the seven intended client RPCs plus the two RLS authorization helpers; `anon` had no EXECUTE privilege on any SECURITY DEFINER function. The helper exposure should be reviewed before production.
+- The private-helper migration moved both RLS helpers to `private`, updated policy/function references, and dropped the two public helper functions. Catalog verification found exactly two private helper functions; authenticated has schema USAGE and EXECUTE, anon has neither, both are SECURITY DEFINER with `search_path=pg_catalog, public`, and zero public helper functions remain.
+- The first private-helper migration attempt exposed a qualification defect in RPC bodies; a forward corrective migration fixed it. The entire T01–T14 suite was rerun successfully afterward.
+- Supabase Security Advisor now reports seven authenticated-callable SECURITY DEFINER functions, the seven intended client lifecycle/ledger RPCs. It no longer reports the two RLS helpers. This is a reduction from nine to seven; the remaining RPCs still require their own authorization review.
+- The SQL connector does not reveal the project's API Exposed schemas configuration. Confirm manually that `private` is absent and test that `/rest/v1/rpc/is_household_member` is not available.
 - The forward performance-hardening migration added covering indexes for all 15 foreign keys and wrapped direct `auth.uid()` calls in RLS predicates. A fresh Performance Advisor run no longer reported unindexed foreign keys or RLS initialization-plan findings.
 - Performance Advisor now reports 18 unused indexes because the disposable database has no representative workload. Do not drop them solely on this empty-database result; review index usage after realistic test data and query traffic.
 - Security Advisor continues to report nine authenticated-callable SECURITY DEFINER functions. `anon` has no EXECUTE privilege; seven are intended RPCs, while the two public authorization helpers should be reviewed for movement to a non-exposed schema before production.
@@ -93,12 +101,14 @@ Results:
 | Transfer | Self, outsider, removed, and non-owner transfer attempts fail. |
 | Transfer concurrency | Household row lock serializes competing ownership transfers. |
 | Owner consistency | Exactly one active owner matches `households.owner_user_id` at commit. |
+| Private RLS helpers | Helpers exist only in private schema; authenticated can execute for RLS; anon cannot; public RPC names absent. |
 
 ## 6. Known validation limitations
 
 - The SQL test harness may require environment-specific Auth user fixtures and JWT claim setup.
 - A sequential SQL assertion that checks the RPC definition and lock statement is not a substitute for a real two-session concurrency test.
 - A successful static inspection is not proof that RLS behavior is correct through PostgREST.
+- The exact race and PostgREST steps are documented in [PHASE3_LIVE_TESTS.md](PHASE3_LIVE_TESTS.md).
 - Views, future RPCs, and reporting queries must be separately reviewed for Personal Allowance leakage.
 - Invitation token values are stored in the owner-only table in the portable schema; database and owner-row access must remain tightly restricted.
 
