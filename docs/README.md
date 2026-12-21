@@ -8,6 +8,13 @@ This directory is the canonical source of truth for product, database, security,
 - [Security and privacy model](SECURITY.md) — RLS, authorization, Personal Allowance isolation, invitations, ownership, and operational security rules.
 - [Phase 3 validation record](PHASE3_VALIDATION.md) — required test coverage, execution procedure, and current validation status.
 
+### Phase 3 migrations
+
+- `../supabase/migrations/20261221000000_shared_jar_phase3_revised_schema.sql` — base schema and security policies.
+- `../supabase/migrations/20261221162500_phase3_fk_indexes_and_rls_initplan.sql` — foreign-key indexes and RLS predicate performance.
+- `../supabase/migrations/20261221163000_move_rls_helpers_to_private_schema.sql` — move RLS authorization helpers out of exposed `public`.
+- `../supabase/migrations/20261221163500_fix_private_helper_function_qualification.sql` — forward correction for helper qualification in RPC bodies.
+
 ## Change-control rule
 
 1. Update the applicable document in `docs/` first.
