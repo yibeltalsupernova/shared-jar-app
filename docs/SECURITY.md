@@ -1,6 +1,6 @@
 # Security and Privacy Model — Phase 3
 
-**Status:** Security design documented; runtime tests pending  
+**Status:** T01–T13 SQL regression suite passed on a disposable Supabase PostgreSQL 17.12 project; PostgREST/API and two-session concurrency checks remain pending  
 **Scope:** PostgreSQL authorization, row-level security, household membership, invitation lifecycle, balance ledger, and privacy boundaries.
 
 ## 1. Non-negotiable privacy rules
@@ -165,4 +165,6 @@ Tests must use separate accounts in at least two households. UI-only checks are 
 
 ## 11. Current status
 
-The Phase 3 schema and security test suite have been revised. They have not yet been proven against a live PostgreSQL/Supabase instance. The security gate remains open until all required tests pass in a disposable environment.
+The corrected T01–T13 SQL regression suite completed without an uncaught SQL error on the disposable validation project using authenticated-role/JWT simulation. This verifies the tested SQL/RLS/grant paths but does not certify PostgREST behavior or the concurrent ownership-transfer race. The security gate remains open until those checks are completed.
+
+Supabase Security Advisor reported nine authenticated-callable SECURITY DEFINER functions: seven intentionally exposed lifecycle/ledger RPCs and the two authorization helpers used by RLS. The `anon` role had no EXECUTE privilege on these functions. Review whether the two helper functions should be moved to a non-exposed schema before production. See [PHASE3_VALIDATION.md](PHASE3_VALIDATION.md) for the exact environment and evidence.
