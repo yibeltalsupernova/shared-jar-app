@@ -59,8 +59,8 @@ Replace all documented placeholder UUIDs in the SQL test file with actual test a
 **Disposable target:** Supabase project `Shared Jar - Phase 3 Validation`  
 **Project reference:** `hupcrduvrzbxzvzykjgb`  
 **Database:** PostgreSQL 17.12.0.010  
-**Migration history:** version `20261221161836`, name `shared_jar_phase3_revised_schema`  
-**Migration source blob:** `c8470abd062f8591d43f12e1af92f1f00877a65a`  
+**Migration history:** `20261221161836` (`shared_jar_phase3_revised_schema`) and `20261221162228` (`phase3_fk_indexes_and_rls_initplan`)  
+**Migration source blobs:** `c8470abd062f8591d43f12e1af92f1f00877a65a` (base schema) and `c98c86a78fdc0e17de6d993b3d68fd43fd278c60` (performance hardening)  
 **Security test source blob:** `a148c7bddec64e12fbffe2ae6cd9a4c61d57270b`
 
 Results:
@@ -72,7 +72,9 @@ Results:
 - The suite verifies SQL-level RLS/grants and RPC behavior. It does **not** replace a PostgREST/API request test with real signed-in sessions.
 - T09 verifies the transfer function contains `FOR UPDATE`; it is not a two-session race test. The true concurrent transfer test remains pending.
 - Supabase Security Advisor reported nine authenticated SECURITY DEFINER callable functions. These are the seven intended client RPCs plus the two RLS authorization helpers; `anon` had no EXECUTE privilege on any SECURITY DEFINER function. The helper exposure should be reviewed before production.
-- Performance Advisor reported 15 unindexed foreign keys and 12 RLS initialization-plan findings. Four indexes were reported unused on the empty test database; that result is expected without a representative workload. These are performance-hardening items, not evidence that the security assertions failed.
+- The forward performance-hardening migration added covering indexes for all 15 foreign keys and wrapped direct `auth.uid()` calls in RLS predicates. A fresh Performance Advisor run no longer reported unindexed foreign keys or RLS initialization-plan findings.
+- Performance Advisor now reports 19 unused indexes because the disposable database has no representative workload. Do not drop them solely on this empty-database result; review index usage after realistic test data and query traffic.
+- Security Advisor continues to report nine authenticated-callable SECURITY DEFINER functions. `anon` has no EXECUTE privilege; seven are intended RPCs, while the two public authorization helpers should be reviewed for movement to a non-exposed schema before production.
 
 ## 5. Test coverage mapping
 
