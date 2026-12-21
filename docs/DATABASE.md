@@ -53,7 +53,7 @@ Database checks enforce the owner/private combination. Unique indexes prevent du
 - Recurring commitments are rejected if they reference a Personal Allowance.
 - Drawdown plans are rejected unless they reference the household's Safety Reserve.
 - The partial unique index `one_active_owner_per_household` allows at most one active owner membership.
-- Deferred constraint triggers verify owner membership parity at commit, including changes made through privileged database writes.
+- Deferred constraint triggers verify owner membership parity at commit, including changes made through privileged database writes. The shared trigger function extracts table-specific keys from `to_jsonb(NEW)` / `to_jsonb(OLD)`, handles DELETE without dereferencing an unassigned `NEW`, and checks both household IDs if a member is moved.
 
 ## 5. Balance ledger
 
