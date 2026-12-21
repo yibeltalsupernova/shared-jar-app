@@ -7,6 +7,7 @@ This directory is the canonical source of truth for product, database, security,
 - [Database architecture and schema](DATABASE.md) — tables, relationships, constraints, ledger model, triggers, and database functions.
 - [Security and privacy model](SECURITY.md) — RLS, authorization, Personal Allowance isolation, invitations, ownership, and operational security rules.
 - [Phase 3 validation record](PHASE3_VALIDATION.md) — required test coverage, execution procedure, and current validation status.
+- [Phase 3 live tests](PHASE3_LIVE_TESTS.md) — exact two-session ownership race SQL, disposable fixtures, authenticated PostgREST checks, and private-schema verification.
 
 ### Phase 3 migrations
 
