@@ -1,6 +1,6 @@
 # Security and Privacy Model — Phase 3
 
-**Status:** T01–T14 SQL regression suite passed on a disposable Supabase PostgreSQL 17.12 project; PostgREST/API and two-session concurrency checks remain pending  
+**Status:** Phase 3 NOT PASSED. T01–T14 SQL regression suite passed on a disposable Supabase PostgreSQL 17.12 project; PostgREST/API and two-session concurrency checks remain pending.  
 **Scope:** PostgreSQL authorization, row-level security, household membership, invitation lifecycle, balance ledger, and privacy boundaries.
 
 ## 1. Non-negotiable privacy rules
