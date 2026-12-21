@@ -1,6 +1,6 @@
 # Phase 3 — Database and Security Validation
 
-**Current status: NOT PASSED — T01–T14 SQL suite, two-session ownership race, private-helper route isolation, invitation PostgREST checks, and member-removal SQL plus authenticated PostgREST checks passed; invitation acceptance with a separate invitee remains incomplete; leaked-password protection unavailable on the validation project's current plan**  
+**Current status: NOT PASSED — T01–T14 SQL suite, two-session ownership race, private-helper route isolation, invitation authorization and acceptance, private-data isolation, and member-removal authenticated PostgREST checks passed; leaked-password protection is unavailable on the validation project's current plan**  
 **Scope:** PostgreSQL schema, RLS, invitation/membership RPCs, ledger balance mutation, ownership integrity, and privacy.
 
 This document is the authoritative record of Phase 3 validation. Static review, file generation, and code inspection do not count as database test execution.
@@ -104,7 +104,7 @@ Results:
 
 **Two-session ownership race:** Two concurrent SQL transactions ran on independent PostgreSQL backends `18713` and `18716`. Both authenticated as the original owner and attempted to transfer the same household to the same active member. Session `18713` succeeded; session `18716` waited for the row lock and then was denied with SQLSTATE `42501` because the original user was no longer current owner. The final invariant query showed exactly one active owner matching `households.owner_user_id`. Ownership was then restored to the original owner; a final query confirmed the original owner ID, active_owner_count = 1, matching_owner_count = 1.
 
-**Still open:** Invitation acceptance with a separate, newly authenticated invitee remains untested. Owner invitation creation, member creation denial, member-list isolation, member revocation denial, owner revocation success, member self-removal denial, owner removal success, and post-removal access revocation have now been tested through real PostgREST access tokens. The private helper route isolation check is PASS. Leaked-password protection cannot be enabled on the current validation project plan; it remains a documented Auth hardening limitation and must be addressed on a supported plan before production launch. Phase 3 remains NOT PASSED.
+**Status update:** The separate-invitee acceptance flow and its privacy/one-time-use checks were subsequently completed through real PostgREST access tokens; see section 4F. Owner invitation creation, member creation denial, member-list isolation, member revocation denial, owner revocation success, member self-removal denial, owner removal success, and post-removal access revocation also passed. The private helper route isolation check is PASS. Leaked-password protection cannot be enabled on the current validation project plan; it remains a plan-level Auth hardening limitation and must be resolved or formally accepted before production launch. Phase 3 remains NOT PASSED pending the final completion-gate review and explicit project approval.
  
 
 ## 4B. Invitation authorization checks — 2026-12-21
@@ -197,3 +197,33 @@ Using the existing owner and member access tokens against the disposable validat
 - Using the same token, a query of household member records returned zero rows (**PASS**).
 
 **Result: PASS** for member self-removal denial, owner removal, and immediate household data access revocation through real authenticated API sessions. This test was performed only in the disposable validation project. The member fixture is currently removed; do not assume it has been restored. Invitation acceptance with a separate authenticated invitee remains outstanding. Phase 3 remains NOT PASSED.
+
+
+## 4F. New-invitee acceptance and privacy through real PostgREST access tokens — 2026-12-21
+
+A third, separately confirmed Auth user was created in the disposable validation project and authenticated with a real password-grant access token:
+
+- Invitee: `invitee@test.local`; Auth UUID `c206a207-a5e9-4a65-9985-1692ae2a85c0`.
+- Owner created an email-restricted invitation for `invitee@test.local`; the invitation token remained in the local PowerShell session and was not included in this repository documentation.
+- The invitee authenticated successfully and accepted the invitation through `POST /rest/v1/rpc/accept_household_invitation`. The RPC returned the expected household UUID `aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa`.
+- Independent database verification confirmed an active membership with role `member`, matching `accepted_by`, and non-null `accepted_at`.
+- The invitee's bucket API query returned HTTP 200 and exactly the three shared buckets: `fixed_obligations`, `safety_reserve`, and `future_goals`; no private buckets were returned.
+- The first PowerShell count assertion incorrectly reported failure even though the raw HTTP response contained exactly those three shared buckets. The raw response was inspected and confirms the expected result; this was a test-script/assertion issue, not an RLS failure.
+- The invitee's `GET /rest/v1/personal_entries?select=*` returned HTTP 200 with `[]`.
+- The invitee's query for the existing owner and removed-member Personal Allowance ledger bucket IDs returned HTTP 200 with `[]`.
+- The same accepted invitation token was submitted a second time. PostgREST returned HTTP 400, SQLSTATE `22023`, message `Invitation is invalid, expired, revoked, or already used`. This confirms one-time acceptance.
+- A preliminary PowerShell duplicate-acceptance assertion could not parse `ErrorDetails.Message` (empty in that exception shape); the subsequent raw HTTP diagnostic captured the actual response above. The final result is PASS.
+
+**Result: PASS** for owner invitation creation, authenticated invitee acceptance, active member role assignment, shared-bucket visibility, private-entry isolation, private-ledger isolation, and duplicate-token rejection. These requests were run only against disposable validation project `hupcrduvrzbxzvzykjgb`. No Production changes were made.
+
+## 4G. Current Phase 3 disposition and remaining items — 2026-12-21
+
+**Passed validation evidence:** T01–T14 SQL regression suite; schema/RLS/catalog checks; authenticated shared/private read and write isolation; ledger RPC authorization and direct-write denial; private activity isolation; invitation authorization and full new-invitee acceptance; duplicate invitation rejection; member removal and post-removal session revocation; private-helper API isolation; hardened RPC search paths; and the independent two-session ownership-transfer race.
+
+**Accepted Security Advisor warnings:** Seven authenticated-callable SECURITY DEFINER warnings correspond to the seven intended signed-in lifecycle/ledger RPCs. Catalog checks confirmed `anon` cannot execute them, `authenticated` can, the functions use fixed `search_path=pg_catalog, public`, and authorization checks are present. These are documented as reviewed/accepted warnings, not an instruction to revoke authenticated execution.
+
+**Plan-level limitation (not a SQL/RLS blocker):** Security Advisor reports `auth_leaked_password_protection`. Enabling HaveIBeenPwned.org leaked-password protection was attempted in Authentication → Attack Protection and Supabase rejected the change because the current plan does not include the feature. Do not upgrade Supabase now. Record this as an outstanding Auth hardening item for a supported plan or a formally approved alternative before production launch.
+
+**Performance Advisor note:** Eighteen unused-index suggestions were observed on the mostly empty disposable validation database. They are not treated as blockers; do not drop indexes without representative workload evidence. The foreign-key index and RLS initialization-plan findings from earlier checks were addressed by the performance migration.
+
+**Phase disposition:** Phase 3 remains NOT PASSED / not formally closed until the project completion gate is reviewed and approved. Phase 4 (repository/CI) and Phase 5 (application/UI) remain PAUSED. No Production project, schema, Auth configuration, or data was changed during these validation tests.
