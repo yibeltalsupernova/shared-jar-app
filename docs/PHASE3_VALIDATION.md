@@ -1,6 +1,6 @@
 # Phase 3 — Database and Security Validation
 
-**Current status: NOT PASSED — T01–T14 SQL suite and two-session ownership race passed; authenticated API checks partially completed; helper-route and Auth password hardening remain open**  
+**Current status: NOT PASSED — T01–T14 SQL suite, two-session ownership race, and private-helper route isolation passed; authenticated API checks partially completed; leaked-password protection unavailable on the validation project's current plan**  
 **Scope:** PostgreSQL schema, RLS, invitation/membership RPCs, ledger balance mutation, ownership integrity, and privacy.
 
 This document is the authoritative record of Phase 3 validation. Static review, file generation, and code inspection do not count as database test execution.
@@ -41,7 +41,7 @@ Replace all documented placeholder UUIDs in the SQL test file with actual test a
 | Privileged consistency | Inconsistent owner/member write rejected at commit, including DELETE trigger path | PASS |
 | Regression | Corrected GitHub T01–T14 SQL suite completed without uncaught SQL errors after helper relocation | PASS |
 | Private helper isolation | Both helpers moved to private schema; no public helper functions; catalog grants verified | PASS |
-| Private schema API exposure | User confirmed `private` is absent from API Exposed schemas; helper RPC route test remains | PARTIAL |
+| Private schema API exposure | User confirmed `private` is absent from API Exposed schemas; helper RPC route returned HTTP 404 | PASS |
 | Authenticated PostgREST | Shared/private reads, private writes, activity isolation, direct mutation denial, and ledger RPC paths | PARTIAL — tested cases below passed |
 
 ## 3. Test execution sequence
@@ -79,8 +79,8 @@ Results:
 - The private-helper migration moved both RLS helpers to `private`, updated policy/function references, and dropped the two public helper functions. Catalog verification found exactly two private helper functions; authenticated has schema USAGE and EXECUTE, anon has neither, both are SECURITY DEFINER with `search_path=pg_catalog, public`, and zero public helper functions remain.
 - The first private-helper migration attempt exposed a qualification defect in RPC bodies; a forward corrective migration fixed it. The entire T01–T14 suite was rerun successfully afterward.
 - The seven client-callable SECURITY DEFINER RPCs were individually reviewed. Each checks `auth.uid()` directly or through a private authorization helper; sensitive table/function references are schema-qualified; all seven now use `search_path=pg_catalog, public`. Catalog checks show `anon` cannot execute them, while `authenticated` can, as required by the product RPC contract. `authenticated` and `anon` cannot CREATE objects in `public`.
-- Security Advisor still reports seven authenticated-callable SECURITY DEFINER warnings. These are intentionally callable lifecycle/ledger RPCs, not anonymous endpoints; the warning is documented as accepted with this authorization rationale. A separate Auth warning remains: leaked-password protection is disabled and needs an Auth dashboard setting change before launch.
-- The user confirmed `private` is absent from Project Settings → API → Exposed schemas. The authenticated PostgREST check that `/rest/v1/rpc/is_household_member` is unavailable has not yet been run.
+- Security Advisor reports seven authenticated-callable SECURITY DEFINER warnings for the intended lifecycle/ledger RPCs; these are documented as accepted because `anon` cannot execute them and the signed-in RPCs enforce authorization. It also reports `auth_leaked_password_protection`. The user attempted to enable Prevent use of leaked passwords in the validation project's Authentication → Attack Protection page, but Supabase rejected the change with: `Configuring leaked password protection via HaveIBeenPwned.org is available on Pro Plans and up.` This is a validation-project plan limitation, not a SQL/RLS failure. Record as an accepted launch-hardening limitation unless the project plan is upgraded; do not upgrade solely for this test.
+- The user confirmed `private` is absent from Project Settings → API → Exposed schemas. An authenticated PostgREST request to `/rest/v1/rpc/is_household_member` returned HTTP 404, confirming the private helper is not exposed as a public RPC route.
 - The forward performance-hardening migration added covering indexes for all 15 foreign keys and wrapped direct `auth.uid()` calls in RLS predicates. A fresh Performance Advisor run no longer reported unindexed foreign keys or RLS initialization-plan findings.
 - Performance Advisor now reports 18 unused indexes because the disposable database has no representative workload. Do not drop them solely on this empty-database result; review index usage after realistic test data and query traffic.
 - The current Security Advisor result is seven authenticated-callable SECURITY DEFINER RPC warnings plus one separate Auth leaked-password-protection warning. The two authorization helpers are no longer in `public`; `anon` has no execute privilege on the seven intended RPCs.
@@ -104,7 +104,7 @@ Results:
 
 **Two-session ownership race:** Two concurrent SQL transactions ran on independent PostgreSQL backends `18713` and `18716`. Both authenticated as the original owner and attempted to transfer the same household to the same active member. Session `18713` succeeded; session `18716` waited for the row lock and then was denied with SQLSTATE `42501` because the original user was no longer current owner. The final invariant query showed exactly one active owner matching `households.owner_user_id`. Ownership was then restored to the original owner; a final query confirmed the original owner ID, active_owner_count = 1, matching_owner_count = 1.
 
-**Still open:** Test that the private helper RPC route is unavailable through PostgREST, complete the remaining API cases not listed above, and enable leaked-password protection in Supabase Auth. Phase 3 remains NOT PASSED until all required checks are closed.
+**Still open:** Complete the remaining authenticated API cases not listed above. The private helper route isolation check is PASS. Leaked-password protection cannot be enabled on the current validation project plan; it remains a documented Auth hardening limitation and must be addressed on a supported plan before production launch. Phase 3 remains NOT PASSED.
  
 ## 5. Test coverage mapping
 
