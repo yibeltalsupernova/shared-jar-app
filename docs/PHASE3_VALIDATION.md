@@ -104,8 +104,21 @@ Results:
 
 **Two-session ownership race:** Two concurrent SQL transactions ran on independent PostgreSQL backends `18713` and `18716`. Both authenticated as the original owner and attempted to transfer the same household to the same active member. Session `18713` succeeded; session `18716` waited for the row lock and then was denied with SQLSTATE `42501` because the original user was no longer current owner. The final invariant query showed exactly one active owner matching `households.owner_user_id`. Ownership was then restored to the original owner; a final query confirmed the original owner ID, active_owner_count = 1, matching_owner_count = 1.
 
-**Still open:** Complete the remaining authenticated API cases not listed above. The private helper route isolation check is PASS. Leaked-password protection cannot be enabled on the current validation project plan; it remains a documented Auth hardening limitation and must be addressed on a supported plan before production launch. Phase 3 remains NOT PASSED.
+**Still open:** Complete the remaining authenticated PostgREST/API cases. Invitation creation/revocation authorization has now passed through direct database RPC calls with authenticated role/JWT simulation, but has not yet been repeated through real PostgREST access tokens. The private helper route isolation check is PASS. Leaked-password protection cannot be enabled on the current validation project plan; it remains a documented Auth hardening limitation and must be addressed on a supported plan before production launch. Phase 3 remains NOT PASSED.
  
+
+## 4B. Invitation authorization checks — 2026-12-21
+
+Executed directly against the disposable validation database using the connected Supabase SQL tool, with the authenticated role and explicit owner/member JWT claim simulation. These are database/RPC authorization checks, **not** real PostgREST requests.
+
+- Owner called create_household_invitation for a disposable .invalid test address; the RPC succeeded and created one invitation with a seven-day expiry.
+- Member call to create_household_invitation was rejected with SQLSTATE 42501 (Only the household owner can invite members).
+- Member invitation query returned visible_invitation_rows = 0.
+- Member call to revoke_household_invitation was rejected with SQLSTATE 42501 (Invitation not found or not revocable by this user).
+- Owner call to revoke_household_invitation succeeded. A follow-up query confirmed revoked_at IS NOT NULL for the test invitation.
+
+The test invitation remains as a revoked validation record; no production data was touched. This closes invitation authorization behavior at the SQL/RPC role-simulation layer. Real authenticated PostgREST invitation endpoint requests remain part of the outstanding API verification.
+
 ## 5. Test coverage mapping
 
 | Test area | Expected result |
