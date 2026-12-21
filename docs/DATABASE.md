@@ -1,6 +1,6 @@
 # Database Architecture — Phase 3
 
-**Status:** Design documented; runtime validation pending  
+**Status:** T01–T14 SQL regression suite passed on the disposable Supabase project; two-session concurrency and authenticated PostgREST/API validation remain pending. Phase 3 is NOT PASSED.  
 **Database target:** PostgreSQL 15+; Supabase-compatible  
 **Canonical rule:** This document is the source of truth for database behavior. Keep the SQL migration and SQL security tests synchronized with it.
 
