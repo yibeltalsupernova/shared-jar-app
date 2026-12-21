@@ -12,4 +12,4 @@ The canonical project documentation lives in [docs/](docs/README.md).
 
 **Documentation rule:** Update the relevant files in docs/ whenever database schema, security policy, or product rules change. Keep migrations and tests synchronized with those documented decisions.
 
-**Current project stage:** Phase 3 — Database and Security. The corrected SQL regression suite has passed in a disposable Supabase validation project; the two-session ownership race, PostgREST/API verification, and performance hardening remain open. Phase 4 repository/CI setup and Phase 5 application implementation remain blocked.
+**Current project stage:** Phase 3 — Database and Security. The corrected SQL regression suite has passed in a disposable Supabase validation project, and foreign-key/RLS performance hardening is applied. The two-session ownership race, PostgREST/API verification, and review of public authorization-helper RPC exposure remain open. Phase 4 repository/CI setup and Phase 5 application implementation remain blocked.
