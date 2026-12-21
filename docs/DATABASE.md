@@ -89,7 +89,7 @@ The ledger trigger must not create shared activity events for `personal_allowanc
 | `validate_drawdown_bucket` | Requires Safety Reserve for drawdown plans. |
 | `log_shared_insert` | Records shared activity without private allowance information. |
 | `assert_household_owner_consistency` | Deferred consistency check between household owner ID and active owner membership. |
-| `is_household_member`, `is_household_owner` | RLS authorization helpers. |
+| `private.is_household_member`, `private.is_household_owner` | Non-exposed RLS authorization helpers; callable by `authenticated` for policy evaluation, not exposed as PostgREST RPC endpoints. |
 | `create_household` | Creates household and initial owner membership. |
 | `create_household_invitation` | Owner-only invitation creation with seven-day expiry. |
 | `accept_household_invitation` | Authenticated, single-use acceptance; server assigns member role. |
@@ -98,7 +98,7 @@ The ledger trigger must not create shared activity events for `personal_allowanc
 | `transfer_household_ownership` | Serializes transfer using a household row lock and updates ownership membership. |
 | `post_bucket_transaction` | Authorized ledger posting and balance mutation entry point. |
 
-All client-callable `SECURITY DEFINER` functions must use a fixed safe search path, explicitly qualify sensitive objects where appropriate, and have explicit execute revokes/grants.
+All `SECURITY DEFINER` functions must use a fixed safe search path, explicitly qualify sensitive objects, and have explicit execute revokes/grants. The two RLS authorization helpers live in the `private` schema, which must not be included in Supabase API Exposed schemas. Grant `USAGE` on `private` and `EXECUTE` on those two helpers only to `authenticated`, because RLS policy expressions invoke them in the caller's database role. They are not product RPC endpoints.
 
 ## 7. Ownership transfer concurrency
 
@@ -123,4 +123,4 @@ The partial unique index prevents two active owner rows from coexisting. Invalid
 
 ## 9. Current validation state
 
-The base schema and a forward performance-hardening migration have been applied to a disposable Supabase PostgreSQL 17.12 validation project. The corrected T01–T13 SQL regression suite completed without an uncaught SQL error under authenticated-role/JWT simulation. The forward migration adds covering indexes for the 15 foreign keys flagged by the initial advisor run and optimizes direct `auth.uid()` policy predicates; a subsequent advisor run reported no remaining unindexed-FK or RLS-initplan findings. The two-session ownership race and PostgREST/API checks remain pending. See [PHASE3_VALIDATION.md](PHASE3_VALIDATION.md) for evidence and remaining gates.
+The base schema, performance-hardening migration, and private-schema authorization-helper migration have been applied to the disposable Supabase PostgreSQL 17.12 validation project. The corrected T01–T14 SQL regression suite completed without an uncaught SQL error under authenticated-role/JWT simulation. The private helper migration moved both RLS helpers out of `public`, redirected policy and RPC references, and removed the public helper functions. The two-session ownership race and real PostgREST/API checks remain pending. See [PHASE3_VALIDATION.md](PHASE3_VALIDATION.md) for evidence and remaining gates.
