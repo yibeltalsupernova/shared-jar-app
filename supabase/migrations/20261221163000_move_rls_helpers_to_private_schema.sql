@@ -62,7 +62,9 @@ begin
            pg_get_expr(pol.polqual, pol.polrelid) as using_expr,
            pg_get_expr(pol.polwithcheck, pol.polrelid) as check_expr
     from pg_policy pol
-    where pol.polrelid::regclass::text like 'public.%'
+    join pg_class rel on rel.oid = pol.polrelid
+    join pg_namespace ns on ns.oid = rel.relnamespace
+    where ns.nspname = 'public'
       and (
         coalesce(pg_get_expr(pol.polqual, pol.polrelid), '') like '%public.is_household_%'
         or coalesce(pg_get_expr(pol.polwithcheck, pol.polrelid), '') like '%public.is_household_%'
