@@ -1,6 +1,6 @@
 # Phase 3 — Database and Security Validation
 
-**Current status: NOT PASSED — T01–T14 SQL suite, two-session ownership race, and private-helper route isolation passed; authenticated API checks partially completed; leaked-password protection unavailable on the validation project's current plan**  
+**Current status: NOT PASSED — T01–T14 SQL suite, two-session ownership race, private-helper route isolation, and invitation PostgREST checks passed; other authenticated API checks remain partially complete; leaked-password protection unavailable on the validation project's current plan**  
 **Scope:** PostgreSQL schema, RLS, invitation/membership RPCs, ledger balance mutation, ownership integrity, and privacy.
 
 This document is the authoritative record of Phase 3 validation. Static review, file generation, and code inspection do not count as database test execution.
@@ -42,7 +42,7 @@ Replace all documented placeholder UUIDs in the SQL test file with actual test a
 | Regression | Corrected GitHub T01–T14 SQL suite completed without uncaught SQL errors after helper relocation | PASS |
 | Private helper isolation | Both helpers moved to private schema; no public helper functions; catalog grants verified | PASS |
 | Private schema API exposure | User confirmed `private` is absent from API Exposed schemas; helper RPC route returned HTTP 404 | PASS |
-| Authenticated PostgREST | Shared/private reads, private writes, activity isolation, direct mutation denial, and ledger RPC paths | PARTIAL — tested cases below passed |
+| Authenticated PostgREST | Shared/private reads, private writes, activity isolation, direct mutation denial, ledger RPC paths, and invitation authorization | PARTIAL — tested cases below passed; invitation visibility/revocation PASS |
 
 ## 3. Test execution sequence
 
@@ -104,7 +104,7 @@ Results:
 
 **Two-session ownership race:** Two concurrent SQL transactions ran on independent PostgreSQL backends `18713` and `18716`. Both authenticated as the original owner and attempted to transfer the same household to the same active member. Session `18713` succeeded; session `18716` waited for the row lock and then was denied with SQLSTATE `42501` because the original user was no longer current owner. The final invariant query showed exactly one active owner matching `households.owner_user_id`. Ownership was then restored to the original owner; a final query confirmed the original owner ID, active_owner_count = 1, matching_owner_count = 1.
 
-**Still open:** Complete the remaining authenticated PostgREST/API cases. Invitation creation/revocation authorization has now passed through direct database RPC calls with authenticated role/JWT simulation, but has not yet been repeated through real PostgREST access tokens. The private helper route isolation check is PASS. Leaked-password protection cannot be enabled on the current validation project plan; it remains a documented Auth hardening limitation and must be addressed on a supported plan before production launch. Phase 3 remains NOT PASSED.
+**Still open:** Complete the remaining authenticated PostgREST/API cases beyond invitation visibility and revocation. Invitation member-list isolation and member/owner revocation authorization have now been tested through real PostgREST access tokens; owner creation/member create-denial are supported by database role/JWT simulation. The private helper route isolation check is PASS. Leaked-password protection cannot be enabled on the current validation project plan; it remains a documented Auth hardening limitation and must be addressed on a supported plan before production launch. Phase 3 remains NOT PASSED.
  
 
 ## 4B. Invitation authorization checks — 2026-12-21
@@ -118,6 +118,16 @@ Executed directly against the disposable validation database using the connected
 - Owner call to revoke_household_invitation succeeded. A follow-up query confirmed revoked_at IS NOT NULL for the test invitation.
 
 The test invitation remains as a revoked validation record; no production data was touched. This closes invitation authorization behavior at the SQL/RPC role-simulation layer. Real authenticated PostgREST invitation endpoint requests remain part of the outstanding API verification.
+
+## 4C. Invitation authorization through real PostgREST access tokens — 2026-12-21
+
+Using real owner and member access tokens against the disposable validation project:
+
+- Member invitation listing returned zero rows.
+- Member attempted to revoke active invitation `aeb09b4c-7df2-4853-9f75-43ccc5cd6bb4`. PostgREST returned HTTP 403 with PostgreSQL error code `42501` and message `Invitation not found or not revocable by this user`.
+- Owner then called the same revoke RPC. The response body was empty; success was verified independently in the database, where `revoked_at = 2026-12-21 18:11:42.702188+00`.
+
+**Result: PASS** for member invitation-list isolation, member revocation denial, and owner revocation success through the authenticated API. The empty RPC response alone was not treated as proof; the stored timestamp was independently checked. Earlier owner-create/member-create-denial checks remain recorded in section 4B as authenticated-role/JWT simulation, not PostgREST evidence. No production data was touched.
 
 ## 5. Test coverage mapping
 
