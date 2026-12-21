@@ -1,6 +1,6 @@
 # Phase 3 — Database and Security Validation
 
-**Current status: NOT PASSED — T01–T14 SQL suite, two-session ownership race, private-helper route isolation, invitation PostgREST checks, and member-removal SQL role tests passed; remaining authenticated API checks are incomplete; leaked-password protection unavailable on the validation project's current plan**  
+**Current status: NOT PASSED — T01–T14 SQL suite, two-session ownership race, private-helper route isolation, invitation PostgREST checks, and member-removal SQL plus authenticated PostgREST checks passed; invitation acceptance with a separate invitee remains incomplete; leaked-password protection unavailable on the validation project's current plan**  
 **Scope:** PostgreSQL schema, RLS, invitation/membership RPCs, ledger balance mutation, ownership integrity, and privacy.
 
 This document is the authoritative record of Phase 3 validation. Static review, file generation, and code inspection do not count as database test execution.
@@ -104,7 +104,7 @@ Results:
 
 **Two-session ownership race:** Two concurrent SQL transactions ran on independent PostgreSQL backends `18713` and `18716`. Both authenticated as the original owner and attempted to transfer the same household to the same active member. Session `18713` succeeded; session `18716` waited for the row lock and then was denied with SQLSTATE `42501` because the original user was no longer current owner. The final invariant query showed exactly one active owner matching `households.owner_user_id`. Ownership was then restored to the original owner; a final query confirmed the original owner ID, active_owner_count = 1, matching_owner_count = 1.
 
-**Still open:** Complete the remaining authenticated PostgREST/API cases beyond invitation lifecycle checks. Owner invitation creation, member creation denial, member-list isolation, member revocation denial, and owner revocation success have now been tested through real PostgREST access tokens. The private helper route isolation check is PASS. Leaked-password protection cannot be enabled on the current validation project plan; it remains a documented Auth hardening limitation and must be addressed on a supported plan before production launch. Phase 3 remains NOT PASSED.
+**Still open:** Invitation acceptance with a separate, newly authenticated invitee remains untested. Owner invitation creation, member creation denial, member-list isolation, member revocation denial, owner revocation success, member self-removal denial, owner removal success, and post-removal access revocation have now been tested through real PostgREST access tokens. The private helper route isolation check is PASS. Leaked-password protection cannot be enabled on the current validation project plan; it remains a documented Auth hardening limitation and must be addressed on a supported plan before production launch. Phase 3 remains NOT PASSED.
  
 
 ## 4B. Invitation authorization checks — 2026-12-21
@@ -185,3 +185,15 @@ Phase 3 may be marked PASSED only when:
 - Evidence is recorded above.
 
 Until then, Phase 4 repository/CI setup and Phase 5 application implementation remain blocked by the approved project sequence.
+
+## 4E. Member removal and access revocation through real PostgREST access tokens — 2026-12-21
+
+Using the existing owner and member access tokens against the disposable validation project:
+
+- Member attempted to remove their own membership through `POST /rest/v1/rpc/remove_household_member`: HTTP 403 (**PASS**).
+- Owner called the same RPC to remove the active member: request completed successfully (**PASS**).
+- Independent database query confirmed the member row had `status='removed'` and a non-null `removed_at`; the owner remained active with role `owner` (**PASS**).
+- Using the member's already-issued access token after removal, a query of shared buckets returned zero rows (**PASS**).
+- Using the same token, a query of household member records returned zero rows (**PASS**).
+
+**Result: PASS** for member self-removal denial, owner removal, and immediate household data access revocation through real authenticated API sessions. This test was performed only in the disposable validation project. The member fixture is currently removed; do not assume it has been restored. Invitation acceptance with a separate authenticated invitee remains outstanding. Phase 3 remains NOT PASSED.
