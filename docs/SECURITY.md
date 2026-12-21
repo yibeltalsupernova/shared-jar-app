@@ -107,7 +107,7 @@ Do not add a generic RPC that accepts arbitrary table names, SQL fragments, owne
 
 - A partial unique index must ensure no more than one active owner membership exists per household.
 - Ownership transfer locks the household row using `SELECT ... FOR UPDATE` before authorization and target validation.
-- A deferred constraint trigger checks at commit that `households.owner_user_id` equals the user ID of exactly one active `members.role = 'owner'` row.
+- A deferred constraint trigger checks at commit that `households.owner_user_id` equals the user ID of exactly one active `members.role = 'owner'` row. Its trigger function uses JSON row extraction for both trigger tables and safely handles DELETE, when `NEW` is unassigned.
 - This consistency check applies to privileged database writes as well as ordinary RPC flows.
 - Transfer failure must roll back the entire operation.
 
