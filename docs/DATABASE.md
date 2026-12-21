@@ -1,6 +1,6 @@
 # Database Architecture — Phase 3
 
-**Status:** T01–T14 SQL regression suite passed on the disposable Supabase project; two-session concurrency and authenticated PostgREST/API validation remain pending. Phase 3 is NOT PASSED.  
+**Status:** T01–T14 SQL regression suite and two-session ownership race passed on the disposable Supabase project; authenticated PostgREST/API validation is partially complete. Phase 3 is NOT PASSED.  
 **Database target:** PostgreSQL 15+; Supabase-compatible  
 **Canonical rule:** This document is the source of truth for database behavior. Keep the SQL migration and SQL security tests synchronized with it.
 
@@ -68,7 +68,7 @@ Positive amounts credit a bucket; negative amounts debit it. The balance is upda
 - Revoke direct INSERT and UPDATE access to `buckets.balance` from `authenticated` and `anon`.
 - Revoke direct INSERT, UPDATE, and DELETE access to `bucket_transactions` from client roles.
 - Expose balance mutation only through `public.post_bucket_transaction(...)`, a narrowly scoped `SECURITY DEFINER` RPC.
-- The RPC uses `SET search_path = public`, validates the authenticated actor, membership, bucket privacy/type, and owner authorization, then inserts the ledger row.
+- The RPC uses `SET search_path = pg_catalog, public`, validates the authenticated actor, membership, bucket privacy/type, and owner authorization, then inserts the ledger row.
 - Explicitly revoke function execution from `PUBLIC` and `anon`; grant only to `authenticated`.
 
 The migration must retain explicit grants and revokes. Do not add broad table-level write grants that re-enable balance mutation.
@@ -123,4 +123,4 @@ The partial unique index prevents two active owner rows from coexisting. Invalid
 
 ## 9. Current validation state
 
-The base schema, performance-hardening migration, and private-schema authorization-helper migration have been applied to the disposable Supabase PostgreSQL 17.12 validation project. The corrected T01–T14 SQL regression suite completed without an uncaught SQL error under authenticated-role/JWT simulation. The private helper migration moved both RLS helpers out of `public`, redirected policy and RPC references, and removed the public helper functions. The two-session ownership race and real PostgREST/API checks remain pending. See [PHASE3_VALIDATION.md](PHASE3_VALIDATION.md) for evidence and remaining gates.
+The base schema, performance-hardening migration, and private-schema authorization-helper migration have been applied to the disposable Supabase PostgreSQL 17.12 validation project. The corrected T01–T14 SQL regression suite completed without an uncaught SQL error under authenticated-role/JWT simulation. The private helper migration moved both RLS helpers out of `public`, redirected policy and RPC references, and removed the public helper functions. The two-session ownership race passed using two independent PostgreSQL backends: one competing transfer succeeded and the other was denied with SQLSTATE 42501 after the household lock serialized the calls. The original owner was restored and the exactly-one-matching-owner invariant rechecked. Authenticated API checks are partially complete; the private helper route check and leaked-password protection setting remain open. The seven intended callable SECURITY DEFINER RPCs now use `search_path=pg_catalog, public`; `anon` has no EXECUTE privilege. See [PHASE3_VALIDATION.md](PHASE3_VALIDATION.md) for evidence and remaining gates.
