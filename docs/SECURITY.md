@@ -1,6 +1,6 @@
 # Security and Privacy Model — Phase 3
 
-**Status:** Phase 3 NOT PASSED. T01–T14 SQL regression suite passed on a disposable Supabase PostgreSQL 17.12 project; PostgREST/API and two-session concurrency checks remain pending.  
+**Status:** Phase 3 NOT PASSED. T01–T14 SQL regression suite and two-session ownership race passed on a disposable Supabase PostgreSQL 17.12 project; authenticated API checks are partially complete. Private helper route and Auth password hardening remain open.  
 **Scope:** PostgreSQL authorization, row-level security, household membership, invitation lifecycle, balance ledger, and privacy boundaries.
 
 ## 1. Non-negotiable privacy rules
@@ -122,7 +122,7 @@ Because the token is stored rather than hashed, access to the database and owner
 Every client-callable privileged function must:
 
 - Use `SECURITY DEFINER` only when necessary.
-- Set a fixed safe search path (product RPCs use a fixed `public` path with schema-qualified objects; private RLS helpers use `SET search_path = pg_catalog, public`).
+- Set a fixed safe search path (product RPCs use a fixed `pg_catalog, public` path with schema-qualified objects; private RLS helpers use `SET search_path = pg_catalog, public`).
 - Validate `auth.uid()` internally; never trust a client-supplied actor identity.
 - Apply least-privilege logic and return only the minimum required information.
 - Have explicit `REVOKE` statements for `PUBLIC` and `anon`.
@@ -142,6 +142,19 @@ The helper functions `is_household_member(uuid)` and `is_household_owner(uuid)` 
 - The helpers are not application endpoints and must not be directly exposed through PostgREST.
 
 Supabase Security Advisor should no longer list these two helpers as public RPCs. The remaining authenticated-callable SECURITY DEFINER warnings are the seven intended lifecycle/ledger RPCs and require separate review of their input validation and authorization checks.
+
+## 8B. Client-callable privileged RPC review — 2026-12-21
+
+The seven intended public lifecycle/ledger RPCs were individually inspected: `accept_household_invitation`, `create_household`, `create_household_invitation`, `post_bucket_transaction`, `remove_household_member`, `revoke_household_invitation`, and `transfer_household_ownership`.
+
+- Each function validates the authenticated identity directly or through `private.is_household_owner` / `private.is_household_member`.
+- Sensitive table and helper references are schema-qualified.
+- All seven now use `SET search_path = pg_catalog, public` through forward migration `20261221170000_harden_client_rpc_search_paths.sql`.
+- Catalog inspection confirms `anon` has no EXECUTE privilege and `authenticated` has EXECUTE on each, which is required for the app's signed-in RPC calls.
+- Catalog inspection confirms `authenticated` and `anon` cannot CREATE objects in `public`.
+- Supabase Security Advisor's seven authenticated-callable SECURITY DEFINER warnings are therefore expected for these intended RPC endpoints and are explicitly accepted with this rationale. They are not anonymous access: `anon` cannot execute them.
+
+A separate Security Advisor warning reports that leaked-password protection is disabled in Supabase Auth. This is not a database migration issue; enable the leaked-password protection setting in the validation project's Auth password/security settings before launch and repeat the advisor check.
 
 ## 9. Security test requirements
 
