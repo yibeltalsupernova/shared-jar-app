@@ -38,7 +38,7 @@ Replace all documented placeholder UUIDs in the SQL test file with actual test a
 | Balance ledger | Direct balance/ledger writes denied; authorized RPC works | Pending |
 | Ownership transfer | Invalid transfer denied; successful transfer consistent | Pending |
 | Ownership concurrency | Household row lock and partial unique index verified; two-session race test | Pending |
-| Privileged consistency | Inconsistent owner/member write rejected at commit | Pending |
+| Privileged consistency | Inconsistent owner/member write rejected at commit, including the DELETE trigger path where NEW is unassigned | Pending |
 | Regression | Full suite passes after any correction | Pending |
 
 ## 3. Test execution sequence
