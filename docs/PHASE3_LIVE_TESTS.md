@@ -340,3 +340,19 @@ The Phase 3 evidence listed in this document has passed in the disposable valida
 Phase 3 remains **NOT PASSED / not formally closed** pending final review of the documented completion criteria and explicit project approval. The leaked-password feature is a plan-level limitation; it is not a schema/RLS test failure. Any production launch must separately resolve or formally accept that Auth hardening item.
 
 **Phase 4 and Phase 5 remain PAUSED** until the user explicitly approves proceeding. **Do not modify Production.**
+
+
+## 4D. Final privacy-surface review — 2026-12-21
+
+Read-only inspection of the disposable validation project confirmed:
+
+- Zero regular views and zero materialized views exist in `public` or `private`.
+- The current repository contains no application/reporting-query source or stored reporting-query definitions; future reports/exports must be reviewed when introduced.
+- Bucket transaction SELECT policy joins to `buckets` and exposes only shared buckets or the caller's own private bucket. Personal-entry SELECT requires `owner_user_id=auth.uid()` and active household membership. Validation triggers prevent personal entries from linking to another member's allowance and prevent shared allocation/commitment/drawdown records from referencing Personal Allowance.
+- The balance trigger writes shared activity only for non-private, non-Personal-Allowance buckets. The shared insert logger is attached only to shared allocation, drawdown-plan, and recurring-commitment tables.
+- Integrity query counts: private-bucket references in shared activity = 0; personal-entry activity events = 0; invalid personal-entry/bucket links = 0; Personal Allowance ledger rows on non-private buckets = 0.
+- Exactly seven authenticated-executable public RPCs exist; none is executable by anon. The ledger RPC returns only a transaction UUID and enforces active membership and owner/private-bucket authorization. Other household RPCs return UUID, text (the owner-only one-time invitation token), or void; none returns Personal Allowance balances, entries, or ledger rows.
+- All public application tables have RLS enabled. Anon has no SELECT privilege on `personal_entries`, `buckets`, or `bucket_transactions`.
+- Real-token API tests are recorded in validation sections 4A and 4F: new invitee sees shared buckets only, personal entries query returns `[]`, and other members' private ledger query returns `[]`.
+
+**Result: PASS for the current database privacy surface.** There are no current stored views or reporting queries to test; future reporting/query code must be reviewed when introduced.
