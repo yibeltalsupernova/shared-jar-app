@@ -1,6 +1,6 @@
 # Security and Privacy Model — Phase 3
 
-**Status:** Phase 3 NOT PASSED. T01–T14 SQL regression suite and two-session ownership race passed on a disposable Supabase PostgreSQL 17.12 project; authenticated API checks are partially complete. Private helper route and Auth password hardening remain open.  
+**Status:** Phase 3 NOT PASSED. T01–T14 SQL regression suite, two-session ownership race, and private-helper route isolation passed on a disposable Supabase PostgreSQL 17.12 project; authenticated API checks are partially complete. Leaked-password protection is unavailable on the validation project's current Supabase plan.  
 **Scope:** PostgreSQL authorization, row-level security, household membership, invitation lifecycle, balance ledger, and privacy boundaries.
 
 ## 1. Non-negotiable privacy rules
@@ -154,7 +154,7 @@ The seven intended public lifecycle/ledger RPCs were individually inspected: `ac
 - Catalog inspection confirms `authenticated` and `anon` cannot CREATE objects in `public`.
 - Supabase Security Advisor's seven authenticated-callable SECURITY DEFINER warnings are therefore expected for these intended RPC endpoints and are explicitly accepted with this rationale. They are not anonymous access: `anon` cannot execute them.
 
-A separate Security Advisor warning reports that leaked-password protection is disabled in Supabase Auth. This is not a database migration issue; enable the leaked-password protection setting in the validation project's Auth password/security settings before launch and repeat the advisor check.
+A separate Security Advisor warning reports that leaked-password protection is disabled in Supabase Auth. The user attempted to enable **Prevent use of leaked passwords** in Authentication → Attack Protection, but Supabase rejected the change because HaveIBeenPwned.org leaked-password protection is available on Pro plans and above. This is a Supabase plan limitation, not a database migration or RLS defect. Do not upgrade solely to clear a validation warning; document it as an accepted limitation for this disposable project and enable it on a supported plan before production launch.
 
 ## 9. Security test requirements
 
@@ -190,6 +190,6 @@ Tests must use separate accounts in at least two households. UI-only checks are 
 
 ## 11. Current status
 
-The corrected T01–T14 SQL regression suite completed without an uncaught SQL error on the disposable validation project using authenticated-role/JWT simulation. This verifies the tested SQL/RLS/grant paths but does not certify PostgREST behavior or the concurrent ownership-transfer race. The security gate remains open until those checks are completed.
+The corrected T01–T14 SQL regression suite completed without an uncaught SQL error on the disposable validation project using authenticated-role/JWT simulation. The two-session ownership race passed, and the private helper PostgREST route returned HTTP 404 after the user confirmed the `private` schema is not exposed. Authenticated API checks remain partially complete. Leaked-password protection is unavailable on the current validation-project plan and remains a documented pre-launch hardening item. The security gate remains open.
 
 After the private-schema migration, Supabase Security Advisor reports seven authenticated-callable SECURITY DEFINER functions: the seven intended lifecycle/ledger RPCs. It no longer reports the two authorization helpers. The `anon` role has no schema usage or helper execute privileges. The `private` schema must still be confirmed absent from the project's API Exposed schemas before the PostgREST check. See [PHASE3_VALIDATION.md](PHASE3_VALIDATION.md) for exact environment and evidence.
