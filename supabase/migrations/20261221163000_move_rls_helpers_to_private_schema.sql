@@ -66,8 +66,8 @@ begin
     join pg_namespace ns on ns.oid = rel.relnamespace
     where ns.nspname = 'public'
       and (
-        coalesce(pg_get_expr(pol.polqual, pol.polrelid), '') like '%public.is_household_%'
-        or coalesce(pg_get_expr(pol.polwithcheck, pol.polrelid), '') like '%public.is_household_%'
+        coalesce(pg_get_expr(pol.polqual, pol.polrelid), '') like '%is_household_%'
+        or coalesce(pg_get_expr(pol.polwithcheck, pol.polrelid), '') like '%is_household_%'
       )
   loop
     v_using := p.using_expr;
