@@ -123,4 +123,4 @@ The partial unique index prevents two active owner rows from coexisting. Invalid
 
 ## 9. Current validation state
 
-The schema and test suite have been revised to cover the six Phase 3 findings. Static review is not equivalent to execution. See [PHASE3_VALIDATION.md](PHASE3_VALIDATION.md) for the required database test procedure and outstanding evidence.
+The migration has been applied to a disposable Supabase PostgreSQL 17.12 validation project, and the corrected T01–T13 SQL regression suite completed without an uncaught SQL error under authenticated-role/JWT simulation. This is partial validation only: the two-session ownership race and PostgREST/API checks remain pending. Supabase Performance Advisor also identified foreign-key indexing and RLS initialization-plan improvements for review. See [PHASE3_VALIDATION.md](PHASE3_VALIDATION.md) for the recorded evidence and remaining gates.
