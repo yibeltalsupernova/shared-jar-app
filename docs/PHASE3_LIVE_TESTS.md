@@ -239,7 +239,8 @@ For each expected denial, confirm the response is a permission/RLS denial (norma
 
 On the disposable validation project, invitation behavior was tested through real PostgREST requests using the owner and member access tokens:
 
-- Owner invitation list returned the invitation records.
+- Owner invitation creation through PostgREST succeeded; the owner could list the resulting invitation records.
+- Member invitation creation through PostgREST was denied.
 - Member invitation listing returned zero rows.
 - Member revocation of an active invitation returned HTTP 403 with PostgreSQL SQLSTATE `42501` and message `Invitation not found or not revocable by this user`.
 - Owner revocation of that same invitation succeeded. A follow-up database query showed `revoked_at = 2026-12-21 18:11:42.702188+00`.
