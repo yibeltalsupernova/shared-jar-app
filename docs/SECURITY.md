@@ -167,7 +167,7 @@ A separate real PostgREST test used owner/member access tokens against the dispo
 - Member revocation of an active invitation returned HTTP 403 with SQLSTATE `42501` and message `Invitation not found or not revocable by this user`.
 - Owner revocation of that same invitation succeeded. The RPC response body was empty, so success was verified independently in the database: `revoked_at = 2026-12-21 18:11:42.702188+00`.
 
-**Result:** Invitation member-list isolation and revocation authorization are verified through real authenticated API sessions. Owner creation and member create-denial remain supported by database role/JWT simulation, not PostgREST evidence. The invitation was a disposable validation record.
+**Result:** Owner invitation creation, member creation denial, member-list isolation, member revocation denial, and owner revocation success are verified through real authenticated API sessions. The invitation was a disposable validation record.
 
 ## 9. Security test requirements
 
