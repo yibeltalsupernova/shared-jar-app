@@ -156,6 +156,19 @@ The seven intended public lifecycle/ledger RPCs were individually inspected: `ac
 
 A separate Security Advisor warning reports that leaked-password protection is disabled in Supabase Auth. The user attempted to enable **Prevent use of leaked passwords** in Authentication → Attack Protection, but Supabase rejected the change because HaveIBeenPwned.org leaked-password protection is available on Pro plans and above. This is a Supabase plan limitation, not a database migration or RLS defect. Do not upgrade solely to clear a validation warning; document it as an accepted limitation for this disposable project and enable it on a supported plan before production launch.
 
+
+### Invitation RPC verification — 2026-12-21
+
+On the disposable validation project, the connected database tool executed invitation RPC checks under the authenticated role with owner/member JWT claims:
+
+- Owner invitation creation succeeded and produced a seven-day invitation.
+- Member invitation creation was denied with SQLSTATE 42501.
+- Member invitation visibility was zero rows.
+- Member revocation was denied with SQLSTATE 42501.
+- Owner revocation succeeded and the stored invitation was confirmed revoked.
+
+These results verify database/RPC authorization under role/JWT simulation; they are not a substitute for PostgREST calls using real user access tokens. The test invitation is a revoked disposable fixture.
+
 ## 9. Security test requirements
 
 The test suite must run under authenticated role contexts and verify:
