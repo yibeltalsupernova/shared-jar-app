@@ -1,6 +1,6 @@
 # Security and Privacy Model — Phase 3
 
-**Status:** Phase 3 NOT PASSED. T01–T14 SQL regression suite, two-session ownership race, private-helper route isolation, and invitation authorization through real PostgREST access tokens passed on a disposable Supabase PostgreSQL 17.12 project; other authenticated API checks remain partially complete. Leaked-password protection is unavailable on the validation project's current Supabase plan.  
+**Status:** Phase 3 NOT PASSED. T01–T14 SQL regression suite, two-session ownership race, private-helper route isolation, invitation authorization through real PostgREST access tokens, and member-removal authorization/RLS role simulations passed on a disposable Supabase PostgreSQL 17.12 project; remaining authenticated API checks are incomplete. Leaked-password protection is unavailable on the validation project's current Supabase plan.  
 **Scope:** PostgreSQL authorization, row-level security, household membership, invitation lifecycle, balance ledger, and privacy boundaries.
 
 ## 1. Non-negotiable privacy rules
@@ -201,8 +201,12 @@ Tests must use separate accounts in at least two households. UI-only checks are 
 - Avoid logging invitation tokens, Personal Allowance amounts, notes, or raw private ledger records.
 - Review every new view, RPC, trigger, and reporting endpoint for privacy leakage before release.
 
+## 10A. Member-removal verification — 2026-12-21
+
+A rollback-only authenticated-role/JWT simulation confirmed that a member cannot remove their own membership (SQLSTATE `42501`), the owner can mark an active member removed, and the removed member then sees zero shared buckets and zero household-member rows under RLS. The transaction was rolled back and the fixture membership was verified active afterward. This is SQL role simulation, not a real PostgREST access-token test; real API removal and post-removal session verification remain outstanding.
+
 ## 11. Current status
 
-The corrected T01–T14 SQL regression suite completed without an uncaught SQL error on the disposable validation project using authenticated-role/JWT simulation. The two-session ownership race passed, and the private helper PostgREST route returned HTTP 404 after the user confirmed the `private` schema is not exposed. Invitation member-list isolation and revocation authorization also passed through real authenticated PostgREST sessions; other authenticated API checks remain partially complete. Leaked-password protection is unavailable on the current validation-project plan and remains a documented pre-launch hardening item. The security gate remains open.
+The corrected T01–T14 SQL regression suite completed without an uncaught SQL error on the disposable validation project using authenticated-role/JWT simulation. Member-removal authorization and post-removal RLS isolation also passed a separate rollback-only authenticated-role/JWT simulation. The two-session ownership race passed, and the private helper PostgREST route returned HTTP 404 after the user confirmed the `private` schema is not exposed. Invitation member-list isolation and revocation authorization also passed through real authenticated PostgREST sessions; other authenticated API checks remain partially complete. Leaked-password protection is unavailable on the current validation-project plan and remains a documented pre-launch hardening item. The security gate remains open.
 
 After the private-schema migration, Supabase Security Advisor reports seven authenticated-callable SECURITY DEFINER functions: the seven intended lifecycle/ledger RPCs. It no longer reports the two authorization helpers. The `anon` role has no schema usage or helper execute privileges. The `private` schema must still be confirmed absent from the project's API Exposed schemas before the PostgREST check. See [PHASE3_VALIDATION.md](PHASE3_VALIDATION.md) for exact environment and evidence.
