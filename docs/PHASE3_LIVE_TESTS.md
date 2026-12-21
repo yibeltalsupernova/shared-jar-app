@@ -235,17 +235,16 @@ Invoke-RestMethod -Method Post -Uri "$ProjectUrl/rest/v1/rpc/post_bucket_transac
 For each expected denial, confirm the response is a permission/RLS denial (normally HTTP 401/403 with SQLSTATE 42501), not a network, authentication, or malformed-request error.
 
 
-## 4A. Invitation RPC authorization — completed by connected SQL tool
+## 4A. Invitation RPC authorization — authenticated PostgREST verified
 
-On the validation project, invitation checks have already been run under authenticated role/JWT claim simulation:
+On the disposable validation project, invitation behavior was tested through real PostgREST requests using the owner and member access tokens:
 
-- Owner create: succeeded; seven-day invitation created.
-- Member create: denied with SQLSTATE 42501.
-- Member invitation visibility: zero rows.
-- Member revoke: denied with SQLSTATE 42501.
-- Owner revoke: succeeded; revoked_at confirmed non-null.
+- Owner invitation list returned the invitation records.
+- Member invitation listing returned zero rows.
+- Member revocation of an active invitation returned HTTP 403 with PostgreSQL SQLSTATE `42501` and message `Invitation not found or not revocable by this user`.
+- Owner revocation of that same invitation succeeded. A follow-up database query showed `revoked_at = 2026-12-21 18:11:42.702188+00`.
 
-This is database/RPC role simulation, not a real PostgREST request with a user's access token. Do not repeat these SQL checks; the remaining API verification should exercise the same behavior through PostgREST.
+The member-denial test was performed before the owner revoked the invitation, so it exercised an active invitation. Earlier owner-create/member-create-denial results from database role/JWT simulation are recorded in `docs/PHASE3_VALIDATION.md`.
 
 ## 5. Confirm private schema is not exposed
 
