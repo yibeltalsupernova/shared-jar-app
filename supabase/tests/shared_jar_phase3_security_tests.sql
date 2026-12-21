@@ -327,7 +327,7 @@ select set_config('request.jwt.claim.sub',(select owner_a::text from test_ids),t
 do $$declare f record; n integer;
 begin
   select * into f from test_fixtures;
-  perform pg_temp.assert_true(not public.is_household_member(f.household_a),
+  perform pg_temp.assert_true(not private.is_household_member(f.household_a),
     'removed member must no longer be active household member');
   select count(*) into n from public.households where id=f.household_a;
   perform pg_temp.assert_true(n=0,'removed member loses household visibility');
@@ -353,5 +353,27 @@ begin
     set constraints all deferred;
   end;
 end; $owner_delete_test$;
+
+
+-- T14: authorization helpers are available to RLS only from the non-exposed
+-- private schema; the public RPC names no longer exist.
+select pg_temp.assert_true(
+  to_regprocedure('private.is_household_member(uuid)') is not null
+  and to_regprocedure('private.is_household_owner(uuid)') is not null,
+  'both authorization helpers must exist in private schema');
+select pg_temp.assert_true(
+  to_regprocedure('public.is_household_member(uuid)') is null
+  and to_regprocedure('public.is_household_owner(uuid)') is null,
+  'authorization helper RPCs must not remain in public schema');
+select pg_temp.assert_true(
+  has_schema_privilege('authenticated','private','USAGE')
+  and has_function_privilege('authenticated','private.is_household_member(uuid)','EXECUTE')
+  and has_function_privilege('authenticated','private.is_household_owner(uuid)','EXECUTE'),
+  'authenticated role needs private schema usage and helper execute for RLS');
+select pg_temp.assert_true(
+  not has_schema_privilege('anon','private','USAGE')
+  and not has_function_privilege('anon','private.is_household_member(uuid)','EXECUTE')
+  and not has_function_privilege('anon','private.is_household_owner(uuid)','EXECUTE'),
+  'anon must not access private authorization helpers');
 
 rollback;
