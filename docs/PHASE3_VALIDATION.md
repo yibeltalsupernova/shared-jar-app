@@ -1,6 +1,6 @@
 # Phase 3 — Database and Security Validation
 
-**Current status: NOT PASSED — T01–T14 SQL suite passed; two-session concurrency and authenticated API checks pending**  
+**Current status: NOT PASSED — T01–T14 SQL suite and two-session ownership race passed; authenticated API checks partially completed; helper-route and Auth password hardening remain open**  
 **Scope:** PostgreSQL schema, RLS, invitation/membership RPCs, ledger balance mutation, ownership integrity, and privacy.
 
 This document is the authoritative record of Phase 3 validation. Static review, file generation, and code inspection do not count as database test execution.
@@ -37,12 +37,12 @@ Replace all documented placeholder UUIDs in the SQL test file with actual test a
 | Member removal | Removed user loses household access | PASS |
 | Balance ledger | Direct balance/ledger writes denied; authorized RPC works | PASS |
 | Ownership transfer | Invalid transfers denied; successful transfer leaves one matching owner | PASS |
-| Ownership concurrency | Lock definition verified; true two-session race test still required | PENDING |
+| Ownership concurrency | Two independent database sessions; one transfer succeeds, competing stale-owner transfer is denied; invariant verified | PASS |
 | Privileged consistency | Inconsistent owner/member write rejected at commit, including DELETE trigger path | PASS |
 | Regression | Corrected GitHub T01–T14 SQL suite completed without uncaught SQL errors after helper relocation | PASS |
 | Private helper isolation | Both helpers moved to private schema; no public helper functions; catalog grants verified | PASS |
-| Private schema API exposure | Confirm private is absent from Supabase API Exposed schemas and helper RPC route is unavailable | PENDING |
-| Authenticated PostgREST | Shared/private reads, private writes, activity isolation, direct mutation denial, and RPC paths | PENDING |
+| Private schema API exposure | User confirmed `private` is absent from API Exposed schemas; helper RPC route test remains | PARTIAL |
+| Authenticated PostgREST | Shared/private reads, private writes, activity isolation, direct mutation denial, and ledger RPC paths | PARTIAL — tested cases below passed |
 
 ## 3. Test execution sequence
 
@@ -64,8 +64,8 @@ Replace all documented placeholder UUIDs in the SQL test file with actual test a
 **Disposable target:** Supabase project `Shared Jar - Phase 3 Validation`  
 **Project reference:** `hupcrduvrzbxzvzykjgb`  
 **Database:** PostgreSQL 17.12.0.010  
-**Migration history:** `20261221161836` (`shared_jar_phase3_revised_schema`), `20261221162228` (`phase3_fk_indexes_and_rls_initplan`), `20261221162742` (`move_rls_helpers_to_private_schema`), and `20261221162903` (`fix_private_helper_function_qualification`)  
-**Migration source blobs:** `c8470abd062f8591d43f12e1af92f1f00877a65a` (base schema), `c98c86a78fdc0e17de6d993b3d68fd43fd278c60` (performance hardening), `43809f57d2b4dbab315f03fe1f8e4b12af7d7894` (private helpers), and `bd1bd380b59bf30ed9f0b144048fb211a2951b66` (helper qualification correction)  
+**Migration history:** `20261221161836` (`shared_jar_phase3_revised_schema`), `20261221162228` (`phase3_fk_indexes_and_rls_initplan`), `20261221162742` (`move_rls_helpers_to_private_schema`), and `20261221162903` (`fix_private_helper_function_qualification`), and `20261221175354` (`harden_client_rpc_search_paths`)  
+**Migration source blobs:** `c8470abd062f8591d43f12e1af92f1f00877a65a` (base schema), `c98c86a78fdc0e17de6d993b3d68fd43fd278c60` (performance hardening), `43809f57d2b4dbab315f03fe1f8e4b12af7d7894` (private helpers), and `bd1bd380b59bf30ed9f0b144048fb211a2951b66` (helper qualification correction), and `d85f515f7e1e79083f5aa349f3fa284411168131` (RPC search-path hardening)  
 **Security test source blob:** `56744463ac2c3346b37bee6468014ee428081275`
 
 Results:
@@ -78,12 +78,34 @@ Results:
 - T09 verifies the transfer function contains `FOR UPDATE`; it is not a two-session race test. The true concurrent transfer test remains pending.
 - The private-helper migration moved both RLS helpers to `private`, updated policy/function references, and dropped the two public helper functions. Catalog verification found exactly two private helper functions; authenticated has schema USAGE and EXECUTE, anon has neither, both are SECURITY DEFINER with `search_path=pg_catalog, public`, and zero public helper functions remain.
 - The first private-helper migration attempt exposed a qualification defect in RPC bodies; a forward corrective migration fixed it. The entire T01–T14 suite was rerun successfully afterward.
-- Supabase Security Advisor now reports seven authenticated-callable SECURITY DEFINER functions, the seven intended client lifecycle/ledger RPCs. It no longer reports the two RLS helpers. This is a reduction from nine to seven; the remaining RPCs still require their own authorization review.
-- The SQL connector does not reveal the project's API Exposed schemas configuration. Confirm manually that `private` is absent and test that `/rest/v1/rpc/is_household_member` is not available.
+- The seven client-callable SECURITY DEFINER RPCs were individually reviewed. Each checks `auth.uid()` directly or through a private authorization helper; sensitive table/function references are schema-qualified; all seven now use `search_path=pg_catalog, public`. Catalog checks show `anon` cannot execute them, while `authenticated` can, as required by the product RPC contract. `authenticated` and `anon` cannot CREATE objects in `public`.
+- Security Advisor still reports seven authenticated-callable SECURITY DEFINER warnings. These are intentionally callable lifecycle/ledger RPCs, not anonymous endpoints; the warning is documented as accepted with this authorization rationale. A separate Auth warning remains: leaked-password protection is disabled and needs an Auth dashboard setting change before launch.
+- The user confirmed `private` is absent from Project Settings → API → Exposed schemas. The authenticated PostgREST check that `/rest/v1/rpc/is_household_member` is unavailable has not yet been run.
 - The forward performance-hardening migration added covering indexes for all 15 foreign keys and wrapped direct `auth.uid()` calls in RLS predicates. A fresh Performance Advisor run no longer reported unindexed foreign keys or RLS initialization-plan findings.
 - Performance Advisor now reports 18 unused indexes because the disposable database has no representative workload. Do not drop them solely on this empty-database result; review index usage after realistic test data and query traffic.
-- Security Advisor continues to report nine authenticated-callable SECURITY DEFINER functions. `anon` has no EXECUTE privilege; seven are intended RPCs, while the two public authorization helpers should be reviewed for movement to a non-exposed schema before production.
+- The current Security Advisor result is seven authenticated-callable SECURITY DEFINER RPC warnings plus one separate Auth leaked-password-protection warning. The two authorization helpers are no longer in `public`; `anon` has no execute privilege on the seven intended RPCs.
 
+## 4A. Additional live evidence — 2026-12-21
+
+**Forward migration:** `20261221175354_harden_client_rpc_search_paths` applied successfully to the disposable validation project only. Catalog verification confirmed all seven RPCs now have `search_path=pg_catalog, public`; `anon_execute=false` and `authenticated_execute=true` for each.
+
+**Authenticated API checks completed:**
+- Member bucket query returned the three shared buckets and only the member's own Personal Allowance; owner's Personal Allowance was absent.
+- Owner and member each read their own personal entries; neither could read the other's entries.
+- Owner could not read member private ledger rows; member could not read owner private ledger rows.
+- Both owner and member could read the three shared ledger rows.
+- Cross-member private-entry insert: HTTP 403.
+- Member RPC against owner's Personal Allowance: HTTP 403.
+- Member's own Personal Allowance RPC succeeded; shared activity count stayed at 1 and zero shared events referenced that private bucket.
+- Direct bucket balance update: HTTP 403.
+- Direct ledger insert: HTTP 403.
+- Member shared-bucket posting RPC: HTTP 403.
+- Owner shared-bucket posting RPC succeeded and returned transaction ID `b2491643-f7f1-4bae-ab53-7fb14e01b84c`. The first probe used unsupported type `income` and was rejected as invalid input; retry with supported type `adjustment` succeeded.
+
+**Two-session ownership race:** Two concurrent SQL transactions ran on independent PostgreSQL backends `18713` and `18716`. Both authenticated as the original owner and attempted to transfer the same household to the same active member. Session `18713` succeeded; session `18716` waited for the row lock and then was denied with SQLSTATE `42501` because the original user was no longer current owner. The final invariant query showed exactly one active owner matching `households.owner_user_id`. Ownership was then restored to the original owner; a final query confirmed the original owner ID, active_owner_count = 1, matching_owner_count = 1.
+
+**Still open:** Test that the private helper RPC route is unavailable through PostgREST, complete the remaining API cases not listed above, and enable leaked-password protection in Supabase Auth. Phase 3 remains NOT PASSED until all required checks are closed.
+ 
 ## 5. Test coverage mapping
 
 | Test area | Expected result |
