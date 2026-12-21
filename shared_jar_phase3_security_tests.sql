@@ -16,10 +16,10 @@ create temporary table test_ids (
   owner_b uuid not null, outsider uuid not null
 ) on commit drop;
 insert into test_ids values
- ('11111111-1111-4111-8111-111111111111',
-  '22222222-2222-4222-8222-222222222222',
-  '33333333-3333-4333-8333-333333333333',
-  '44444444-4444-4444-8444-444444444444');
+ ('36c0d75f-d0b3-4d86-a1c5-ece41433c1a9',
+  'ed4c0d40-933b-4704-998f-ae0c37beba22',
+  'e4f8976b-4f31-482d-b38c-5ece0eae6738',
+  'cfae464c-71db-48ac-9b86-81396aa1a4ca');
 
 create or replace function pg_temp.assert_true(p_ok boolean, p_message text)
 returns void language plpgsql as $$
