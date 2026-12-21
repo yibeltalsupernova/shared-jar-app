@@ -247,9 +247,17 @@ On the disposable validation project, invitation behavior was tested through rea
 
 The member-denial test was performed before the owner revoked the invitation, so it exercised an active invitation. Earlier owner-create/member-create-denial results from database role/JWT simulation are recorded in `docs/PHASE3_VALIDATION.md`.
 
-## 4B. Member removal API checks — still required
+## 4B. Member removal API checks — completed
 
-The database role/JWT simulation and rollback evidence are recorded in `docs/PHASE3_VALIDATION.md`. To complete this area, use the existing owner/member PowerShell access tokens to call `POST /rest/v1/rpc/remove_household_member` as the member (expect HTTP 403 / SQLSTATE 42501), then as the owner (expect success). After owner removal, query shared buckets and household members using the removed member's still-issued access token; both should return zero rows. Restore the member only by reseeding the disposable fixture after recording evidence; do not alter Production.
+Using the existing owner/member PowerShell access tokens against the disposable validation project:
+
+- Member self-removal through `POST /rest/v1/rpc/remove_household_member` returned HTTP 403 (PASS).
+- Owner removal RPC completed successfully (PASS).
+- Independent database verification showed the member status was `removed` with a populated `removed_at`; owner remained active.
+- The removed member's still-issued access token returned zero shared buckets.
+- The same token returned zero household member records.
+
+**Result: PASS.** The removed member fixture is currently in `removed` status. If later tests require an active member, restore/reseed this disposable fixture deliberately and verify the owner invariant. Do not alter Production.
 
 ## 5. Confirm private schema is not exposed
 
