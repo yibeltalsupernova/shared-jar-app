@@ -1,6 +1,6 @@
 # Phase 3 — Database and Security Validation
 
-**Current status: NOT PASSED — T01–T14 SQL suite, two-session ownership race, private-helper route isolation, and invitation PostgREST checks passed; other authenticated API checks remain partially complete; leaked-password protection unavailable on the validation project's current plan**  
+**Current status: NOT PASSED — T01–T14 SQL suite, two-session ownership race, private-helper route isolation, invitation PostgREST checks, and member-removal SQL role tests passed; remaining authenticated API checks are incomplete; leaked-password protection unavailable on the validation project's current plan**  
 **Scope:** PostgreSQL schema, RLS, invitation/membership RPCs, ledger balance mutation, ownership integrity, and privacy.
 
 This document is the authoritative record of Phase 3 validation. Static review, file generation, and code inspection do not count as database test execution.
@@ -130,6 +130,17 @@ Using real owner and member access tokens against the disposable validation proj
 - Owner then called the same revoke RPC. The response body was empty; success was verified independently in the database, where `revoked_at = 2026-12-21 18:11:42.702188+00`.
 
 **Result: PASS** for member invitation-list isolation, member revocation denial, and owner revocation success through the authenticated API. The empty RPC response alone was not treated as proof; the stored timestamp was independently checked. Owner creation and member create-denial were also verified through the authenticated PostgREST API. No production data was touched.
+
+## 4D. Member-removal authorization and post-removal RLS — SQL role/JWT simulation — 2026-12-21
+
+On the disposable validation project, a rollback-only transaction exercised `remove_household_member` under authenticated-role/JWT claims:
+
+- Member attempted to remove their own membership: denied with SQLSTATE `42501` (**PASS**).
+- Owner removed the active member: the member row changed to `status='removed'` with a non-null `removed_at` inside the test transaction (**PASS**).
+- While that removal was in effect, the member's authenticated RLS queries returned zero shared buckets and zero household-member rows (**PASS**).
+- The transaction was rolled back. A separate query confirmed the member fixture remains `status='active'` with `removed_at IS NULL`.
+
+These are database role/JWT simulation results, not real PostgREST calls using access tokens. Real API removal and removed-session checks remain outstanding. Invitation acceptance with a separate, newly authenticated invitee also remains outstanding; the current two-user fixture cannot safely represent a new invitee who has no existing household membership.
 
 ## 5. Test coverage mapping
 
