@@ -278,7 +278,7 @@ select pg_temp.assert_true(
   'ownership transfer RPC must lock household row FOR UPDATE');
 select pg_temp.assert_true(
   exists(select 1 from pg_trigger where tgname in
-    ('households_owner_consistency','members_owner_consistency') and tgisconstraint),
+    ('households_owner_consistency','members_owner_consistency') and tgconstraint <> 0),
   'deferred owner/member consistency constraint triggers must exist');
 
 -- T10: privileged inconsistent owner write is rejected by deferred constraint trigger.
