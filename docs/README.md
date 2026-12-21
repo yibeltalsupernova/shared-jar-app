@@ -2,6 +2,13 @@
 
 This directory is the canonical source of truth for product, database, security, and validation decisions. When SQL migrations, tests, or application code change, update the relevant document here in the same change.
 
+## Project phase status — 2026-12-21
+
+- **Phase 3 (Database and Security): PASSED.** Formal project-owner sign-off is recorded in [PHASE3_VALIDATION.md](PHASE3_VALIDATION.md), including the accepted Leaked-Password Protection plan limitation, the seven reviewed authenticated SECURITY DEFINER RPC warnings, and deferred unused-index cleanup.
+- **Phase 4 (Repository and CI): PAUSED** pending the project owner's separate, explicit approval.
+- **Phase 5 (Application and UI): PAUSED** pending the project owner's separate, explicit approval.
+- **Production:** untouched; Phase 3 validation and sign-off used only the disposable validation project.
+
 ## Phase 3 documents
 
 - [Database architecture and schema](DATABASE.md) — tables, relationships, constraints, ledger model, triggers, and database functions.
