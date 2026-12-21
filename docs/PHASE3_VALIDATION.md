@@ -104,7 +104,7 @@ Results:
 
 **Two-session ownership race:** Two concurrent SQL transactions ran on independent PostgreSQL backends `18713` and `18716`. Both authenticated as the original owner and attempted to transfer the same household to the same active member. Session `18713` succeeded; session `18716` waited for the row lock and then was denied with SQLSTATE `42501` because the original user was no longer current owner. The final invariant query showed exactly one active owner matching `households.owner_user_id`. Ownership was then restored to the original owner; a final query confirmed the original owner ID, active_owner_count = 1, matching_owner_count = 1.
 
-**Still open:** Complete the remaining authenticated PostgREST/API cases beyond invitation visibility and revocation. Invitation member-list isolation and member/owner revocation authorization have now been tested through real PostgREST access tokens; owner creation/member create-denial are supported by database role/JWT simulation. The private helper route isolation check is PASS. Leaked-password protection cannot be enabled on the current validation project plan; it remains a documented Auth hardening limitation and must be addressed on a supported plan before production launch. Phase 3 remains NOT PASSED.
+**Still open:** Complete the remaining authenticated PostgREST/API cases beyond invitation lifecycle checks. Owner invitation creation, member creation denial, member-list isolation, member revocation denial, and owner revocation success have now been tested through real PostgREST access tokens. The private helper route isolation check is PASS. Leaked-password protection cannot be enabled on the current validation project plan; it remains a documented Auth hardening limitation and must be addressed on a supported plan before production launch. Phase 3 remains NOT PASSED.
  
 
 ## 4B. Invitation authorization checks — 2026-12-21
@@ -123,11 +123,13 @@ The test invitation remains as a revoked validation record; no production data w
 
 Using real owner and member access tokens against the disposable validation project:
 
+- Owner invitation creation through PostgREST succeeded.
+- Member invitation creation through PostgREST was denied.
 - Member invitation listing returned zero rows.
 - Member attempted to revoke active invitation `aeb09b4c-7df2-4853-9f75-43ccc5cd6bb4`. PostgREST returned HTTP 403 with PostgreSQL error code `42501` and message `Invitation not found or not revocable by this user`.
 - Owner then called the same revoke RPC. The response body was empty; success was verified independently in the database, where `revoked_at = 2026-12-21 18:11:42.702188+00`.
 
-**Result: PASS** for member invitation-list isolation, member revocation denial, and owner revocation success through the authenticated API. The empty RPC response alone was not treated as proof; the stored timestamp was independently checked. Earlier owner-create/member-create-denial checks remain recorded in section 4B as authenticated-role/JWT simulation, not PostgREST evidence. No production data was touched.
+**Result: PASS** for member invitation-list isolation, member revocation denial, and owner revocation success through the authenticated API. The empty RPC response alone was not treated as proof; the stored timestamp was independently checked. Owner creation and member create-denial were also verified through the authenticated PostgREST API. No production data was touched.
 
 ## 5. Test coverage mapping
 
