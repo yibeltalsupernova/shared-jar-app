@@ -234,6 +234,19 @@ Invoke-RestMethod -Method Post -Uri "$ProjectUrl/rest/v1/rpc/post_bucket_transac
 
 For each expected denial, confirm the response is a permission/RLS denial (normally HTTP 401/403 with SQLSTATE 42501), not a network, authentication, or malformed-request error.
 
+
+## 4A. Invitation RPC authorization — completed by connected SQL tool
+
+On the validation project, invitation checks have already been run under authenticated role/JWT claim simulation:
+
+- Owner create: succeeded; seven-day invitation created.
+- Member create: denied with SQLSTATE 42501.
+- Member invitation visibility: zero rows.
+- Member revoke: denied with SQLSTATE 42501.
+- Owner revoke: succeeded; revoked_at confirmed non-null.
+
+This is database/RPC role simulation, not a real PostgREST request with a user's access token. Do not repeat these SQL checks; the remaining API verification should exercise the same behavior through PostgREST.
+
 ## 5. Confirm private schema is not exposed
 
 In Project Settings → API → Exposed schemas, confirm private is NOT listed. Do not add it. Then run:
