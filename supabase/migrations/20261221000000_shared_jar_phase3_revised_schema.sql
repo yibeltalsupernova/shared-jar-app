@@ -448,7 +448,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public
-as $
+as $owner_check$
 declare
   v_new_row jsonb;
   v_old_row jsonb;
@@ -516,7 +516,7 @@ begin
 
   return null;
 end;
-$;
+$owner_check$;
 create constraint trigger households_owner_consistency
  after insert or update of owner_user_id on public.households
  deferrable initially deferred for each row
