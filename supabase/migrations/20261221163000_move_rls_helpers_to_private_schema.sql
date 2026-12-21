@@ -73,12 +73,12 @@ begin
     v_using := p.using_expr;
     v_check := p.check_expr;
     if v_using is not null then
-      v_using := replace(v_using, 'public.is_household_member', 'private.is_household_member');
-      v_using := replace(v_using, 'public.is_household_owner', 'private.is_household_owner');
+      v_using := replace(v_using, 'is_household_member', 'private.is_household_member');
+      v_using := replace(v_using, 'is_household_owner', 'private.is_household_owner');
     end if;
     if v_check is not null then
-      v_check := replace(v_check, 'public.is_household_member', 'private.is_household_member');
-      v_check := replace(v_check, 'public.is_household_owner', 'private.is_household_owner');
+      v_check := replace(v_check, 'is_household_member', 'private.is_household_member');
+      v_check := replace(v_check, 'is_household_owner', 'private.is_household_owner');
     end if;
     v_sql := format('alter policy %I on %s', p.polname, p.polrelid::regclass);
     if v_using is not null then
@@ -112,8 +112,8 @@ begin
       )
   loop
     v_definition := pg_get_functiondef(f.oid);
-    v_definition := replace(v_definition, 'public.is_household_member', 'private.is_household_member');
-    v_definition := replace(v_definition, 'public.is_household_owner', 'private.is_household_owner');
+    v_definition := replace(v_definition, 'is_household_member', 'private.is_household_member');
+    v_definition := replace(v_definition, 'is_household_owner', 'private.is_household_owner');
     execute v_definition;
   end loop;
 end;
