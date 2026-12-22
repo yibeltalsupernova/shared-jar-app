@@ -11,7 +11,7 @@ EXPECTED_MIGRATIONS=(
   "20261221163500_fix_private_helper_function_qualification.sql"
   "20261221170000_harden_client_rpc_search_paths.sql"
 )
-mapfile -t ACTUAL_MIGRATIONS < <(find supabase/migrations -maxdepth 1 -type f -name '*.sql' -printf '%f\\n' | sort)
+mapfile -t ACTUAL_MIGRATIONS < <(find supabase/migrations -maxdepth 1 -type f -name '*.sql' -printf '%f\n' | sort)
 if [[ "${#ACTUAL_MIGRATIONS[@]}" -ne "${#EXPECTED_MIGRATIONS[@]}" ]]; then
   echo "ERROR: disposable fixture accepts exactly the five frozen Phase 3 migrations." >&2
   exit 1
