@@ -33,6 +33,29 @@ async function authRequest<T>(path: string, body?: Record<string, unknown>, acce
   if (!response.ok) throw new Error(data.msg || data.error_description || data.error || 'Authentication request failed.');
   return data as T;
 }
+type RestError = { message?: string; details?: string; code?: string };
+async function dataRequest<T>(path: string, method: 'GET' | 'POST', body?: Record<string, unknown>): Promise<T> {
+  initialize();
+  if (!configured()) throw new Error('Household services are not configured yet.');
+  if (!currentSession?.access_token) throw new Error('Please sign in again to continue.');
+  const response = await fetch(`${url}/rest/v1/${path}`, {
+    method,
+    headers: {
+      apikey: anonKey!,
+      Authorization: `Bearer ${currentSession.access_token}`,
+      ...(body ? { 'Content-Type': 'application/json' } : {}),
+    },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  const raw = await response.text();
+  let data: unknown = null;
+  try { data = raw ? JSON.parse(raw) : null; } catch { data = null; }
+  if (!response.ok) {
+    const error = (data || {}) as RestError;
+    throw new Error(error.message || 'The household request could not be completed. Please try again.');
+  }
+  return data as T;
+}
 function normalizeSession(data: AuthResponse): AuthSession {
   if (!data.access_token || !data.refresh_token || !data.user) throw new Error('The authentication response did not include a complete session.');
   return { access_token: data.access_token, refresh_token: data.refresh_token, token_type: data.token_type || 'bearer', expires_in: data.expires_in || 3600, expires_at: data.expires_at || Math.floor(Date.now() / 1000) + (data.expires_in || 3600), user: data.user };
@@ -101,6 +124,13 @@ export const supabase = {
     if (!currentSession) throw new Error('Open the password recovery link from your email first.');
     await authRequest<unknown>('user', { password }, currentSession.access_token, 'PUT');
     persist(null);
+  },
+  async rpc<T>(functionName: string, args: Record<string, unknown>) {
+    return dataRequest<T>(`rpc/${encodeURIComponent(functionName)}`, 'POST', args);
+  },
+  async selectRows<T>(table: string, filters: Record<string, string>) {
+    const query = new URLSearchParams({ select: '*', ...filters });
+    return dataRequest<T>(`${encodeURIComponent(table)}?${query.toString()}`, 'GET');
   },
   isConfigured: configured,
 };
