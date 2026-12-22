@@ -1,0 +1,75 @@
+name: Repository CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repository-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs-and-phase3-contract:
+    name: Documentation and Phase 3 Contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check documentation links and frozen Phase 3 contract
+        run: python scripts/ci/check_repo_invariants.py
+
+  app-lint-typecheck:
+    name: Application Lint and Typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: ${{ hashFiles('package.json') != '' }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run lint
+        shell: bash
+        run: |
+          if node -e "process.exit(require('./package.json').scripts?.lint ? 0 : 1)"; then
+            npm run lint
+          else
+            echo "package.json must define a lint script before this check can be required." >&2
+            exit 1
+          fi
+
+      - name: Run typecheck
+        shell: bash
+        run: |
+          if node -e "process.exit(require('./package.json').scripts?.typecheck ? 0 : 1)"; then
+            npm run typecheck
+          else
+            echo "package.json must define a typecheck script before this check can be required." >&2
+            exit 1
+          fi
+
+# Intentionally absent: Supabase remote migrations, Vercel deploys, APK builds/signing.
+# Disposable RLS integration tests will be added only with a local/ephemeral
+# Supabase fixture bootstrap. Static contract checks above are not live RLS tests.
