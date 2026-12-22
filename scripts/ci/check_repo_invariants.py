@@ -168,8 +168,10 @@ def check_read_only_shared_buckets_contract() -> None:
         fail("the shared buckets route is not connected to SharedBucketsPage")
     if "AllowanceBoundaryPage" not in router or "path: 'allowance'" not in router:
         fail("the separate Personal Allowance boundary route is missing")
-    if "no allowance query" not in allowance.lower() or "no allowance" not in allowance.lower():
-        fail("the Personal Allowance zero-query boundary note is missing")
+    if "shared_activity_events" in allowance or "getSharedActivity" in allowance or "sharedBuckets" in allowance:
+        fail("the Personal Allowance page must remain separate from shared activity and shared bucket data")
+    if "postPrivateAllowanceTransaction" not in allowance:
+        fail("the Personal Allowance page must use the owner-scoped ledger RPC entry flow")
     print("PASS: shared bucket read-only scope and separate Personal Allowance route contract")
 
 

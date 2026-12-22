@@ -137,19 +137,29 @@ begin
     'insert into public.personal_entries(household_id,bucket_id,owner_user_id,amount) values (%L,%L,%L,1)',
     f.household_a,f.personal_member,(select owner_a from test_ids)),
     'other member cannot write to member A Personal Allowance');
+  perform pg_temp.expect_denied(format(
+    'select public.post_bucket_transaction(%L,%L,-1,''spend'',''unauthorized private write'')',
+    f.household_a,f.personal_member),
+    'other member cannot post to member A Personal Allowance');
 end; $$;
 reset role;
 
 -- T03: own private ledger can be posted through RPC; direct ledger DML is denied.
 set local role authenticated;
 select set_config('request.jwt.claim.sub',(select member_a::text from test_ids),true);
-do $$declare f record; before_balance numeric; after_balance numeric;
+do $$declare f record; before_balance numeric; after_balance numeric; activity_before integer; activity_after integer; ledger_rows integer;
 begin
   select * into f from test_fixtures;
   select balance into before_balance from public.buckets where id=f.personal_member;
+  select count(*) into activity_before from public.shared_activity_events where household_id=f.household_a;
   perform public.post_bucket_transaction(f.household_a,f.personal_member,-2,'spend','own test');
   select balance into after_balance from public.buckets where id=f.personal_member;
+  select count(*) into activity_after from public.shared_activity_events where household_id=f.household_a;
   perform pg_temp.assert_true(after_balance=before_balance-2,'RPC must apply private ledger balance');
+  select count(*) into ledger_rows from public.bucket_transactions
+    where bucket_id=f.personal_member and actor_user_id=auth.uid();
+  perform pg_temp.assert_true(ledger_rows>=1,'allowance owner must read their own private ledger');
+  perform pg_temp.assert_true(activity_after=activity_before,'private allowance RPC must not add shared activity');
   perform pg_temp.expect_denied(format('update public.buckets set balance=999 where id=%L',f.personal_member),
     'direct bucket balance update must be denied');
   perform pg_temp.expect_denied(format(

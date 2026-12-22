@@ -33,6 +33,9 @@ jobs:
       - name: Check documentation links, frozen Phase 3 contract, and fixture guardrails
         run: python scripts/ci/check_repo_invariants.py
 
+      - name: Check private Personal Allowance boundary
+        run: python scripts/ci/check_personal_allowance_contract.py
+
   app-lint-typecheck:
     name: Application Lint and Typecheck
     runs-on: ubuntu-latest

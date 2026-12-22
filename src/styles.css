@@ -113,3 +113,31 @@ a { color: inherit; text-decoration: none; }
   .shared-activity-list time { text-align: left; }
   .shared-activity-heading { align-items: flex-start; flex-direction: column; gap: 5px; }
 }
+
+/* Phase 5 PR 5 — owner-only Personal Allowance */
+.allowance-page { width: min(100%, 920px); max-width: 920px; }
+.allowance-household { margin-top: 22px; padding: 22px; border: 1px solid #e7ebe7; border-radius: 10px; }
+.allowance-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+.allowance-heading h2 { margin: 0; color: #26332b; font-size: 19px; font-weight: 620; }
+.allowance-heading p:not(.allowance-balance) { margin: 7px 0 0; color: #7b877f; font-size: 12px; }
+.allowance-balance { margin: 0; color: #26332b; font-size: clamp(21px, 3vw, 28px); font-weight: 650; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.allowance-entry-form { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; margin-top: 22px; padding: 18px; border: 1px solid #e7ebe7; border-radius: 9px; background: #fbfcfb; }
+.allowance-entry-form h3 { grid-column: 1 / -1; margin: 0; color: #35443a; font-size: 14px; font-weight: 650; }
+.allowance-entry-form label { display: grid; gap: 7px; color: #45534a; font-size: 12px; font-weight: 600; }
+.allowance-entry-form input, .allowance-entry-form select { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid #dce3dd; border-radius: 7px; background: #fff; color: #26332d; font: inherit; font-size: 13px; }
+.allowance-entry-form input:focus, .allowance-entry-form select:focus { outline: 2px solid #a9c0ad; outline-offset: 1px; }
+.allowance-entry-form button { grid-column: 1 / -1; justify-self: start; }
+.allowance-history { margin-top: 23px; padding-top: 18px; border-top: 1px solid #edf0ed; }
+.allowance-history h3 { margin: 0 0 10px; color: #35443a; font-size: 14px; font-weight: 650; }
+.allowance-history ol { list-style: none; margin: 0; padding: 0; }
+.allowance-history li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid #f0f2f0; }
+.allowance-history li p { margin: 0; color: #45534a; font-size: 13px; overflow-wrap: anywhere; }
+.allowance-history li time { display: block; margin-top: 5px; color: #87928b; font-size: 11px; }
+.allowance-history li strong { flex: 0 0 auto; color: #35443a; font-size: 13px; font-weight: 650; }
+.allowance-empty { color: #7b877f; font-size: 13px; line-height: 1.6; }
+@media (max-width: 760px) {
+  .allowance-household { padding: 17px; }
+  .allowance-entry-form { grid-template-columns: 1fr; padding: 15px; }
+  .allowance-entry-form h3, .allowance-entry-form button { grid-column: auto; }
+  .allowance-heading { flex-direction: column; }
+}
