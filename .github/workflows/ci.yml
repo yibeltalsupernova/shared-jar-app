@@ -36,21 +36,27 @@ jobs:
     name: Application Lint and Typecheck
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    if: ${{ hashFiles('package.json') != '' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
       - name: Set up Node.js
+        if: ${{ hashFiles('package.json') != '' }}
         uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: npm
 
       - name: Install dependencies
+        if: ${{ hashFiles('package.json') != '' }}
         run: npm ci
 
+      - name: Report application checks not yet applicable
+        if: ${{ hashFiles('package.json') == '' }}
+        run: echo "SKIP — no package.json or application source exists yet; this is not lint/typecheck evidence."
+
       - name: Run lint
+        if: ${{ hashFiles('package.json') != '' }}
         shell: bash
         run: |
           if node -e "process.exit(require('./package.json').scripts?.lint ? 0 : 1)"; then
@@ -61,6 +67,7 @@ jobs:
           fi
 
       - name: Run typecheck
+        if: ${{ hashFiles('package.json') != '' }}
         shell: bash
         run: |
           if node -e "process.exit(require('./package.json').scripts?.typecheck ? 0 : 1)"; then
