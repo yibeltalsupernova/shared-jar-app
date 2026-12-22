@@ -14,6 +14,7 @@ FROZEN_MIGRATIONS = {
     "supabase/migrations/20261221162500_phase3_fk_indexes_and_rls_initplan.sql": "c98c86a78fdc0e17de6d993b3d68fd43fd278c60",
     "supabase/migrations/20261221163000_move_rls_helpers_to_private_schema.sql": "43809f57d2b4dbab315f03fe1f8e4b12af7d7894",
     "supabase/migrations/20261221163500_fix_private_helper_function_qualification.sql": "bd1bd380b59bf30ed9f0b144048fb211a2951b66",
+    "supabase/migrations/20261221170000_harden_client_rpc_search_paths.sql": "d85f515f7e1e79083f5aa349f3fa284411168131",
 }
 RPCS = (
     "accept_household_invitation",
