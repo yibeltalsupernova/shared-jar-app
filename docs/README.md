@@ -11,7 +11,7 @@ This directory is the canonical source of truth for product, database, security,
 
 ## Phase 4 document
 
-- [Phase 4 repository and CI plan](PHASE4_PREP.md) — required checks, branch protection, secrets boundaries, frozen Phase 3 security contract, and CI completion gate.
+- [Phase 4 repository and CI plan](PHASE4_PREP.md) — required checks, branch protection, secrets boundaries, disposable RLS fixture, and frozen Phase 3 security contract.
 
 ## Phase 3 documents
 
@@ -25,7 +25,7 @@ This directory is the canonical source of truth for product, database, security,
 - `../supabase/migrations/20261221000000_shared_jar_phase3_revised_schema.sql` — base schema and security policies.
 - `../supabase/migrations/20261221162500_phase3_fk_indexes_and_rls_initplan.sql` — foreign-key indexes and RLS predicate performance.
 - `../supabase/migrations/20261221163000_move_rls_helpers_to_private_schema.sql` — move RLS authorization helpers out of exposed `public`.
-- `../supabase/migrations/20261221163500_fix_private_helper_function_qualification.sql` — forward correction for helper qualification in RPC bodies.
+- `../supabase/migrations/20261221163500_fix_private_helper_function_qualification.sql` — forward correction for helper qualification in RPC bodies.\n- `../supabase/migrations/20261221170000_harden_client_rpc_search_paths.sql` — fixed search paths for the seven approved authenticated RPCs.
 
 ## Change-control rule
 
