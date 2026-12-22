@@ -81,7 +81,7 @@ export function SharedBucketsPage() {
       )}
 
       {!loading && !error && views.map(({ item, members, buckets, activity }) => {
-        const actorNames = new Map(members.map((member) => [member.user_id, member.display_name]));
+        const actorNames = new Map<string, string>(members.map((member) => [member.user_id, member.display_name] as const));
         return (
           <article className="shared-household-panel" key={item.household.id}>
             <div className="shared-household-heading">
