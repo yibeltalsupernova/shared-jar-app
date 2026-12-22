@@ -12,4 +12,24 @@ The canonical project documentation lives in [docs/](docs/README.md).
 
 **Documentation rule:** Update the relevant files in docs/ whenever database schema, security policy, or product rules change. Keep migrations and tests synchronized with those documented decisions.
 
-**Current project stage:** Phase 3 — Database and Security (**NOT PASSED**). The corrected T01–T14 SQL regression suite and two-session ownership race have passed in a disposable Supabase validation project. Foreign-key/RLS performance hardening is applied, both authorization helpers are in the non-exposed `private` schema, and the seven intended privileged RPCs have hardened search paths. Invitation lifecycle checks have passed through real authenticated PostgREST tests. Member-removal authorization and post-removal RLS isolation have passed rollback-only database role/JWT simulation; real PostgREST removal and removed-session tests, plus invitation acceptance with a separate invitee, remain outstanding; the private helper route check passed (HTTP 404). Leaked-password protection is unavailable on the validation project's current Supabase plan and is documented as a pre-launch hardening limitation. Phase 4 repository/CI setup and Phase 5 application implementation remain blocked.
+## Project phase status — 2026-12-21
+
+- **Phase 3 (Database and Security):** PASSED. Formal project-owner sign-off is recorded in [docs/PHASE3_VALIDATION.md](docs/PHASE3_VALIDATION.md), including the accepted Leaked-Password Protection plan limitation, the seven reviewed authenticated `SECURITY DEFINER` RPC warnings, and deferred unused-index cleanup.
+- **Phase 4 (Repository and CI):** PAUSED pending the project owner's separate, explicit approval (prep notes in [docs/PHASE4_PREP.md](docs/PHASE4_PREP.md)).
+- **Phase 5 (Application and UI):** PAUSED pending the project owner's separate, explicit approval.
+- **Production:** untouched; Phase 3 validation and sign-off used only the disposable validation project.
+
+### Phase 3 migrations (reference from repo root)
+
+- `supabase/migrations/20261221000000_shared_jar_phase3_revised_schema.sql` — base schema and security policies.
+- `supabase/migrations/20261221162500_phase3_fk_indexes_and_rls_initplan.sql` — foreign-key indexes and RLS predicate performance.
+- `supabase/migrations/20261221163000_move_rls_helpers_to_private_schema.sql` — move RLS authorization helpers out of exposed `public`.
+- `supabase/migrations/20261221163500_fix_private_helper_function_qualification.sql` — forward correction for helper qualification in RPC bodies.
+
+### Change-control rule
+
+1. Update the applicable document in `docs/` first.
+2. Update the SQL migration and test suite to match the documented rule.
+3. Review the migration, tests, and docs together.
+4. Record the change and test evidence in [docs/PHASE3_VALIDATION.md](docs/PHASE3_VALIDATION.md).
+5. Never describe a control as validated until its test has actually run successfully against the target PostgreSQL/Supabase version.
