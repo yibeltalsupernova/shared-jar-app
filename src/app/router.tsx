@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { AppLayout } from './shell';
 import { PlaceholderPage } from '../pages/PlaceholderPage';
+import { SharedBucketsPage } from '../pages/SharedBucketsPage';
 import { AllowanceBoundaryPage } from '../pages/AllowanceBoundaryPage';
 import { HouseholdPage } from '../pages/HouseholdPage';
 import { OnboardingPage } from '../pages/OnboardingPage';
@@ -19,7 +20,7 @@ export const router = createBrowserRouter([
     { path: '/invite/:token', element: <InvitationPage /> },
     { path: '/app', element: <AppLayout />, children: [
       { index: true, element: <HouseholdPage /> },
-      { path: 'buckets', element: <PlaceholderPage title="Shared buckets" description="Shared bucket data will be introduced in a later approved milestone." /> },
+      { path: 'buckets', element: <SharedBucketsPage /> },
       { path: 'buckets/:id', element: <PlaceholderPage title="Bucket details" description="No balances or transactions are loaded." /> },
       { path: 'payday', element: <PlaceholderPage title="Payday plan" description="Static route placeholder." /> },
       { path: 'safety-reserve', element: <PlaceholderPage title="Safety Reserve" description="Static route placeholder." /> },

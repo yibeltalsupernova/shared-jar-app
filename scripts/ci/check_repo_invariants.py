@@ -141,11 +141,44 @@ def check_disposable_fixture_contract() -> None:
     print("PASS: disposable local Supabase fixture and workflow safety contract")
 
 
+
+def check_read_only_shared_buckets_contract() -> None:
+    data_path = ROOT / "src/lib/sharedBuckets.ts"
+    page_path = ROOT / "src/pages/SharedBucketsPage.tsx"
+    router_path = ROOT / "src/app/router.tsx"
+    allowance_path = ROOT / "src/pages/AllowanceBoundaryPage.tsx"
+    for path in (data_path, page_path, router_path, allowance_path):
+        if not path.is_file():
+            fail(f"shared bucket read-only contract file is missing: {path.relative_to(ROOT)}")
+
+    data = data_path.read_text(encoding="utf-8")
+    page = page_path.read_text(encoding="utf-8")
+    router = router_path.read_text(encoding="utf-8")
+    allowance = allowance_path.read_text(encoding="utf-8")
+
+    for required in ("fixed_obligations", "safety_reserve", "future_goals",
+                     "owner_user_id: 'is.null'", "is_private: 'eq.false'",
+                     "'buckets'", "'shared_activity_events'"):
+        if required not in data:
+            fail(f"shared bucket read query is missing its scope guard: {required}")
+    for forbidden in ("personal_entries", "bucket_transactions", "post_bucket_transaction", ".rpc("):
+        if forbidden in data or forbidden in page:
+            fail(f"read-only shared bucket client must not access private/ledger writes: {forbidden}")
+    if "SharedBucketsPage" not in router or "path: 'buckets'" not in router:
+        fail("the shared buckets route is not connected to SharedBucketsPage")
+    if "AllowanceBoundaryPage" not in router or "path: 'allowance'" not in router:
+        fail("the separate Personal Allowance boundary route is missing")
+    if "no allowance query" not in allowance.lower() or "no allowance" not in allowance.lower():
+        fail("the Personal Allowance zero-query boundary note is missing")
+    print("PASS: shared bucket read-only scope and separate Personal Allowance route contract")
+
+
 def main() -> None:
     check_markdown_links()
     check_frozen_migrations()
     check_rpc_contract()
     check_disposable_fixture_contract()
+    check_read_only_shared_buckets_contract()
     print("PASS: repository CI static contract checks complete (live RLS execution is a separate job)")
 
 
