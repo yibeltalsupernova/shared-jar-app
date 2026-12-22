@@ -27,7 +27,7 @@ require("insertRows" in SUPABASE and "anonKey" in SUPABASE,
 require("service_role" not in SUPABASE.lower() and "service_role" not in DATA.lower()
         and "service_role" not in PAGE.lower(),
         "service_role credentials must not enter browser source")
-require("other member cannot read private ledger" in TESTS
+require("other household member cannot read private ledger" in TESTS
         and "other member cannot write to member A Personal Allowance" in TESTS
         and "Personal Allowance ledger must not create shared activity" in TESTS,
         "owner-only RLS and no-shared-activity regression assertions are required")
