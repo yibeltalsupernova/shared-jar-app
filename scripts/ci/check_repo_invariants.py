@@ -106,6 +106,11 @@ def check_disposable_fixture_contract() -> None:
         if not path.is_file():
             fail(f"disposable RLS fixture file is missing: {path.relative_to(ROOT)}")
 
+    migration_files = sorted(path.name for path in (ROOT / "supabase/migrations").glob("*.sql"))
+    expected_migrations = sorted(Path(path).name for path in FROZEN_MIGRATIONS)
+    if migration_files != expected_migrations:
+        fail("disposable fixture must contain exactly the five frozen Phase 3 migrations")
+
     config_text = config.read_text(encoding="utf-8")
     if 'project_id = "shared-jar-ci"' not in config_text or "port = 54322" not in config_text:
         fail("local Supabase project ID or database port does not match the fixture contract")
@@ -124,7 +129,7 @@ def check_disposable_fixture_contract() -> None:
     runner_text = runner.read_text(encoding="utf-8")
     for required in ("supabase start", "supabase db reset --no-seed", "supabase status -o env",
                      "127.0.0.1", "54322", "shared_jar_phase3_security_tests.sql",
-                     "supabase stop --no-backup"):
+                     "supabase stop --no-backup", "EXPECTED_MIGRATIONS", "54322"):
         if required not in runner_text:
             fail(f"disposable runner is missing safety/execution contract: {required}")
 
