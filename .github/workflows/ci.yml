@@ -30,7 +30,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Check documentation links and frozen Phase 3 contract
+      - name: Check documentation links, frozen Phase 3 contract, and fixture guardrails
         run: python scripts/ci/check_repo_invariants.py
 
   app-lint-typecheck:
@@ -78,6 +78,28 @@ jobs:
             exit 1
           fi
 
+  disposable-rls:
+    name: Disposable RLS Invariants
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: "2.45.1"
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Run isolated local T01–T14 security suite
+        shell: bash
+        run: bash scripts/ci/run_disposable_rls_tests.sh
+
 # Intentionally absent: Supabase remote migrations, Vercel deploys, APK builds/signing.
-# Disposable RLS integration tests will be added only with a local/ephemeral
-# Supabase fixture bootstrap. Static contract checks above are not live RLS tests.
+# The disposable RLS job starts and destroys a localhost-only stack and has no
+# repository secrets or service_role API-key dependency.

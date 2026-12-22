@@ -1,55 +1,43 @@
 # Phase 4 Prep — Repository & CI
 
-- **Repo:** yibeltalsupernova/shared-jar-app (main)
-- **Status:** Phase 4 (Repository & CI) UNPAUSED for planning and safe CI foundation only; Phase 5 (Application & UI) remains PAUSED.
-- **Baseline:** Phase 3 PASSED on 2026-12-21. Its four migrations are frozen.
-- **Production boundary:** No Vercel deployment, Android APK release, Supabase remote migration, or Production access is part of Phase 4 CI.
+- **Repo:** yibeltalsupernova/shared-jar-app
+- **Status:** Phase 4 (Repository & CI) UNPAUSED; Phase 5 (Application & UI) remains PAUSED.
+- **Baseline:** Phase 3 PASSED on 2026-12-21. All five Phase 3 migrations are frozen.
+- **Production boundary:** No Vercel deployment, Android APK release, remote Supabase migration, or Production access is part of Phase 4 CI.
 
 ## 1. Repository baseline and scope
 
-The current main branch contains canonical docs/, Phase 3 SQL migrations under supabase/migrations/, and the executable T01–T14 regression suite under supabase/tests/shared_jar_phase3_security_tests.sql. At the Phase 4 start review, no .github/workflows/ directory or root package.json was present.
+The repository contains canonical `docs/`, five frozen Phase 3 SQL migrations, and the executable T01–T14 regression suite at `supabase/tests/shared_jar_phase3_security_tests.sql`.
 
 Product/security invariants remain:
 - Shared buckets are visible to active household members.
 - Personal Allowance buckets, entries, and ledger details remain private to their owner.
 - Removed members lose household access.
 - The seven reviewed authenticated SECURITY DEFINER RPCs are a frozen Phase 3 contract.
-- Do not change the four frozen Phase 3 migrations as part of Phase 4.
+- Do not change the five frozen Phase 3 migrations as part of Phase 4.
 
 ## 2. Required CI checks and branch protection
 
-### Initial safe CI foundation
+### Current CI checks
 
-The initial workflow at .github/workflows/ci.yml runs on pull requests and pushes to main. It is read-only and non-deploying:
-1. Documentation/link check: validate relative Markdown links in the repository docs.
-2. Phase 3 contract guard: verify the four frozen migration Git blob IDs, expected seven RPC names and hardened search path, the T01–T14 regression-suite markers, and the documented Phase 3 waivers.
-3. Application lint/typecheck: not yet runnable because no application package manifest or TypeScript project exists. The workflow activates this job when package.json appears and requires lint and typecheck scripts. Do not treat a skipped job as evidence that lint/typecheck has passed.
+The workflow at `.github/workflows/ci.yml` runs on pull requests and pushes to `main`:
+1. **Documentation and Phase 3 Contract** — relative Markdown links, five frozen migration Git blob IDs, seven approved RPC names/search-path hardening, T01–T14 markers, and Phase 3 waiver record.
+2. **Application Lint and Typecheck** — remains non-required and reports a deliberate skip while no `package.json` exists. A skipped application job is not lint/typecheck evidence.
+3. **Disposable RLS Invariants** — starts a fresh local Supabase stack, applies the frozen migrations, seeds four synthetic Auth users, and runs the complete T01–T14 SQL suite. The job has no GitHub secrets and is constrained to the local database endpoint.
 
-### RLS invariant test gate — required before Phase 4 is CI-complete
+### Branch protection / ruleset
 
-The SQL suite currently uses four Auth user UUID fixtures and must run against a Supabase-compatible disposable database. Add a separate CI job only after a reproducible local/ephemeral fixture bootstrap is checked in:
-- Start a fresh local Supabase stack or isolated disposable PostgreSQL/Supabase service for each run.
-- Create four temporary Auth users and substitute their UUIDs into the suite without committing credentials or fixture secrets.
-- Apply only the frozen Phase 3 migrations to that disposable target.
-- Execute the complete T01–T14 suite in one privileged test session; it wraps its data changes in a transaction and ends with ROLLBACK.
-- Assert the target is local/ephemeral; fail closed if a remote or Production URL is supplied.
-- Keep any ephemeral service-role credential scoped to the fixture/test job. Never pass it to a web or Android build step.
-- Add real PostgREST owner/member API checks only after an isolated API fixture harness is reproducible. Do not call a remote validation or Production project from ordinary PR CI.
+The repository owner confirmed that the `main` ruleset is Active with:
+- Require a pull request before merging.
+- Require status checks to pass.
+- Empty bypass list.
+- Restrict deletions and block force pushes.
 
-The static contract guard is not a substitute for the live RLS invariant suite. Until the disposable fixture job exists and is green, record the RLS CI gate as planned / not yet automated, not passed.
+Configure these meaningful required checks:
+- `Documentation and Phase 3 Contract`
+- `Disposable RLS Invariants`
 
-### Branch protection / ruleset target
-
-After the checks exist and have stable names, protect main with:
-- Require a pull request before merging; no direct pushes for routine changes.
-- Require the successful Documentation and Phase 3 Contract check.
-- Require Application Lint and Typecheck once an application manifest and scripts exist.
-- Require Disposable RLS Invariants once the isolated fixture job is implemented and proven non-destructive.
-- Require branch to be up to date before merge; dismiss stale approvals if reviews are enabled.
-- Block force pushes and branch deletion.
-- Do not make a skipped/nonexistent check appear as a passed test. Do not configure a required check until its job is actually present and meaningful.
-
-Current GitHub branch metadata reports main as unprotected. Branch protection/ruleset settings are not changed by the workflow commit; configure them separately with repository-admin access after reviewing actual check names.
+Do not require `Application Lint and Typecheck` until application scaffolding exists and that job runs real lint/typecheck commands. Require branches to be up to date if the ruleset exposes that setting. Do not make a skipped/nonexistent check appear to be passed.
 
 ## 3. Secret and environment boundaries
 
@@ -57,32 +45,53 @@ Current GitHub branch metadata reports main as unprotected. Branch protection/ru
 |---|---|---|
 | Pull request / fork CI | Read-only GitHub token; public source; no deployment secrets | No write token, Vercel token, keystore, Supabase privileged key, or remote DB credential |
 | Supabase client build (future Phase 5) | Public Supabase URL and anon/publishable key only | Never include service-role, database password, migration, or test-admin keys in client bundles or APKs |
-| Disposable RLS test job | Short-lived, job-scoped credentials generated for a local/ephemeral test stack only | Must reject remote/Production targets; do not share with build jobs or artifacts |
+| Disposable RLS test job | Local loopback PostgreSQL URL and disposable local database superuser password generated by local Supabase CLI | Reject non-loopback hosts and unexpected ports; no remote project credentials; never share with build jobs or artifacts |
 | Vercel Preview (future, separately approved) | Preview-only Vercel credentials and preview-scoped public app configuration | Never reuse Production token/configuration in PR jobs |
 | Vercel Production (future, separately approved) | Production token/configuration in a protected Production environment with explicit approval | No automatic deploy from this Phase 4 CI workflow |
 | Android release signing (future, separately approved) | Keystore and signing secrets only in a protected release environment | No signing secrets in PR/fork jobs, logs, caches, or ordinary artifacts |
 
-No Vercel or Android deployment job is included in the initial workflow. No secrets are required for the current documentation/static-contract checks.
+The disposable job has no `service_role` API-key dependency. Supabase CLI may generate local API keys as part of stack startup, but startup/status output is suppressed and those keys are not passed to test commands, logged, or uploaded. The local database superuser URL is held only in the runner process environment and is never printed or uploaded. The workflow has no deployment jobs.
 
-## 4. Phase 3 freeze and accepted waivers
+## 4. Disposable Supabase fixture
 
-The following Phase 3 migration files are frozen. This includes the four baseline migrations and the later RPC search-path hardening migration, which carries the seven-RPC security contract. The CI contract guard pins all five Git blob IDs and fails if any are changed:
-- supabase/migrations/20261221000000_shared_jar_phase3_revised_schema.sql
-- supabase/migrations/20261221162500_phase3_fk_indexes_and_rls_initplan.sql
-- supabase/migrations/20261221163000_move_rls_helpers_to_private_schema.sql
-- supabase/migrations/20261221163500_fix_private_helper_function_qualification.sql
-- supabase/migrations/20261221170000_harden_client_rpc_search_paths.sql
+The fixture is deliberately local and disposable:
+1. `supabase/config.toml` defines the local project and database ports.
+2. The runner starts Supabase with optional dashboard/observability services excluded.
+3. `supabase db reset --no-seed` recreates the local database and applies repository migrations in timestamp order.
+4. `scripts/ci/seed_rls_auth_users.sql` creates the four fixed synthetic `auth.users` rows expected by the suite. No passwords or real identities are used.
+5. The runner obtains the local database URL from `supabase status -o env`, validates loopback host, port 54322, and database name `postgres`, then executes seed and T01–T14 using `psql` with stop-on-error.
+6. An exit trap stops the local stack without retaining a database volume.
+
+The SQL suite itself runs in one privileged PostgreSQL session, switches to the `authenticated` role for RLS assertions, and ends with `ROLLBACK`. The fixture job is separate from the static contract job and does not call PostgREST or any hosted Supabase project. The static suite does not replace real authenticated PostgREST API tests; those remain a separate future hardening opportunity.
+
+### Fixture safety requirements
+
+- Fail closed if the local database URL is missing, malformed, non-loopback, uses a port other than 54322, or targets a database other than `postgres`.
+- Do not accept a caller-supplied remote database URL.
+- Do not print Supabase startup/status output because it can contain local API keys; capture it privately and discard it.
+- Do not upload logs, environment dumps, database dumps, or credentials as artifacts.
+- Always stop the disposable stack on success, failure, or cancellation where the shell trap can run.
+- The runner must not modify or apply migrations to hosted validation or Production projects.
+
+## 5. Phase 3 freeze and accepted waivers
+
+All five Phase 3 migration files are frozen. The CI contract guard pins all five Git blob IDs and fails if any are changed:
+- `supabase/migrations/20261221000000_shared_jar_phase3_revised_schema.sql`
+- `supabase/migrations/20261221162500_phase3_fk_indexes_and_rls_initplan.sql`
+- `supabase/migrations/20261221163000_move_rls_helpers_to_private_schema.sql`
+- `supabase/migrations/20261221163500_fix_private_helper_function_qualification.sql`
+- `supabase/migrations/20261221170000_harden_client_rpc_search_paths.sql`
 
 The seven reviewed authenticated SECURITY DEFINER RPCs remain the approved Phase 3 contract:
-- accept_household_invitation
-- create_household
-- create_household_invitation
-- post_bucket_transaction
-- remove_household_member
-- revoke_household_invitation
-- transfer_household_ownership
+- `accept_household_invitation`
+- `create_household`
+- `create_household_invitation`
+- `post_bucket_transaction`
+- `remove_household_member`
+- `revoke_household_invitation`
+- `transfer_household_ownership`
 
-The CI guard checks their presence in the search-path hardening migration and confirms the hardened pg_catalog, public search path is retained. Changes to any of these RPCs, their grants, authorization logic, or exposed signatures require a separately reviewed database/security change and explicit revalidation; they are not routine Phase 4 edits.
+The CI guard checks their presence in the search-path hardening migration and confirms the hardened `pg_catalog, public` search path is retained. Changes to any of these RPCs, their grants, authorization logic, or exposed signatures require a separately reviewed database/security change and explicit revalidation; they are not routine Phase 4 edits.
 
 Known Phase 3 waivers remain non-blocking:
 | Item | Treatment in CI | Re-review trigger |
@@ -93,29 +102,33 @@ Known Phase 3 waivers remain non-blocking:
 
 A waiver is not permission to ignore a regression. CI must fail if the frozen migration baseline changes unexpectedly, a required RPC disappears, the documented search-path hardening is absent, or the documented T01–T14 regression baseline is removed.
 
-## 5. Workflow files
+## 6. Workflow files
 
-- .github/workflows/ci.yml — pull-request and main-branch, read-only CI.
-- scripts/ci/check_repo_invariants.py — Markdown relative-link and Phase 3 contract guard.
-- This document — scope, required-check roadmap, secrets policy, frozen RPC contract, and accepted waiver treatment.
+- `.github/workflows/ci.yml` — pull-request and main-branch, read-only CI with a disposable local RLS job.
+- `scripts/ci/check_repo_invariants.py` — Markdown relative-link and Phase 3 contract guard.
+- `scripts/ci/seed_rls_auth_users.sql` — four synthetic Auth fixtures.
+- `scripts/ci/run_disposable_rls_tests.sh` — local-only Supabase bootstrap, endpoint guard, and T01–T14 runner.
+- `supabase/config.toml` — reproducible local Supabase configuration.
+- This document — scope, required-check roadmap, secrets policy, frozen Phase 3 contract, and accepted waiver treatment.
 
-## 6. Exact documentation index update
+## 7. Exact documentation index update
 
-Add this entry under the phase documents section in docs/README.md:
+The `docs/README.md` phase documents section should link to this document:
 
-[Phase 4 repository and CI plan](PHASE4_PREP.md) — required checks, branch protection, secrets boundaries, and frozen Phase 3 security contract.
+[`Phase 4 repository and CI plan`](PHASE4_PREP.md) — required checks, branch protection, secrets boundaries, disposable RLS fixture, and frozen Phase 3 security contract.
 
-The root README.md should also link to docs/PHASE4_PREP.md and show Phase 4 as active for CI planning only. Phase 5 remains paused.
+The root `README.md` should also link to `docs/PHASE4_PREP.md` and show Phase 4 as active for CI work only. Phase 5 remains paused.
 
-## 7. Phase 4 completion gate
+## 8. Phase 4 completion gate
 
-- [ ] Initial read-only CI workflow is committed and runs on PRs and pushes to main.
-- [ ] Documentation/link and Phase 3 contract checks pass.
+- [x] Initial read-only CI workflow is committed and runs on PRs and pushes to `main`.
+- [x] Documentation/link and Phase 3 static contract checks pass.
+- [ ] Disposable RLS invariant test job is implemented and green on GitHub Actions; local design and runner are committed.
+- [ ] Branch ruleset requires both meaningful checks: Documentation and Phase 3 Contract; Disposable RLS Invariants.
 - [ ] Application lint/typecheck is active and required when application scaffolding exists.
-- [ ] Disposable RLS invariant test job is implemented and green; static checks alone do not satisfy this gate.
-- [ ] Secret/environment boundaries are reviewed; no privileged Supabase key enters client/APK artifacts.
-- [ ] Branch protection/ruleset requires all meaningful checks and blocks direct pushes/force pushes.
-- [ ] No deployment, Production migration, Vercel release, or Android signing was performed.
+- [x] Secret/environment boundaries are documented; no privileged Supabase API key enters client/APK artifacts.
+- [x] Branch ruleset blocks deletion and force pushes and requires pull requests and passing checks (owner-confirmed).
+- [x] No deployment, Production migration, Vercel release, or Android signing was performed.
 - [ ] Project owner reviews Phase 4 deliverables before Phase 5 is considered for unpause.
 
 **Phase sequencing:** Phase 4 is unpaused for Repository & CI only. Phase 5 (Application & UI) remains PAUSED until separate explicit project-owner approval. Phase 4 work does not authorize Production changes.

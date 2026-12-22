@@ -5,13 +5,13 @@ This directory is the canonical source of truth for product, database, security,
 ## Project phase status — 2026-12-22
 
 - **Phase 3 (Database and Security): PASSED.** Formal project-owner sign-off is recorded in [PHASE3_VALIDATION.md](PHASE3_VALIDATION.md), including the accepted Leaked-Password Protection plan limitation, the seven reviewed authenticated SECURITY DEFINER RPC warnings, and deferred unused-index cleanup.
-- **Phase 4 (Repository and CI): UNPAUSED** for CI planning and the safe, non-deploying workflow foundation only.
+- **Phase 4 (Repository and CI): UNPAUSED** for safe, non-deploying Repository & CI work, including the disposable local RLS fixture.
 - **Phase 5 (Application and UI): PAUSED** pending the project owner's separate, explicit approval.
 - **Production:** untouched; Phase 3 validation and sign-off used only the disposable validation project.
 
 ## Phase 4 document
 
-- [Phase 4 repository and CI plan](PHASE4_PREP.md) — required checks, branch protection, secrets boundaries, frozen Phase 3 security contract, and CI completion gate.
+- [Phase 4 repository and CI plan](PHASE4_PREP.md) — required checks, branch protection, secrets boundaries, disposable RLS fixture, and frozen Phase 3 security contract.
 
 ## Phase 3 documents
 
@@ -26,6 +26,7 @@ This directory is the canonical source of truth for product, database, security,
 - `../supabase/migrations/20261221162500_phase3_fk_indexes_and_rls_initplan.sql` — foreign-key indexes and RLS predicate performance.
 - `../supabase/migrations/20261221163000_move_rls_helpers_to_private_schema.sql` — move RLS authorization helpers out of exposed `public`.
 - `../supabase/migrations/20261221163500_fix_private_helper_function_qualification.sql` — forward correction for helper qualification in RPC bodies.
+- `../supabase/migrations/20261221170000_harden_client_rpc_search_paths.sql` — fixed search paths for the seven approved authenticated RPCs.
 
 ## Change-control rule
 
