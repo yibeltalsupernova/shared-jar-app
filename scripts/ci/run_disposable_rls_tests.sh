@@ -4,6 +4,25 @@ set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
+EXPECTED_MIGRATIONS=(
+  "20261221000000_shared_jar_phase3_revised_schema.sql"
+  "20261221162500_phase3_fk_indexes_and_rls_initplan.sql"
+  "20261221163000_move_rls_helpers_to_private_schema.sql"
+  "20261221163500_fix_private_helper_function_qualification.sql"
+  "20261221170000_harden_client_rpc_search_paths.sql"
+)
+mapfile -t ACTUAL_MIGRATIONS < <(find supabase/migrations -maxdepth 1 -type f -name '*.sql' -printf '%f\\n' | sort)
+if [[ "${#ACTUAL_MIGRATIONS[@]}" -ne "${#EXPECTED_MIGRATIONS[@]}" ]]; then
+  echo "ERROR: disposable fixture accepts exactly the five frozen Phase 3 migrations." >&2
+  exit 1
+fi
+for index in "${!EXPECTED_MIGRATIONS[@]}"; do
+  if [[ "${ACTUAL_MIGRATIONS[$index]}" != "${EXPECTED_MIGRATIONS[$index]}" ]]; then
+    echo "ERROR: unexpected migration in disposable fixture: ${ACTUAL_MIGRATIONS[$index]}" >&2
+    exit 1
+  fi
+done
+
 for command in supabase psql python3; do
   command -v "$command" >/dev/null 2>&1 || {
     echo "ERROR: required command not found: $command" >&2
