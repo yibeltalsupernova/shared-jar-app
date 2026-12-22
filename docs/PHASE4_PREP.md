@@ -50,7 +50,7 @@ Do not require `Application Lint and Typecheck` until application scaffolding ex
 | Vercel Production (future, separately approved) | Production token/configuration in a protected Production environment with explicit approval | No automatic deploy from this Phase 4 CI workflow |
 | Android release signing (future, separately approved) | Keystore and signing secrets only in a protected release environment | No signing secrets in PR/fork jobs, logs, caches, or ordinary artifacts |
 
-The disposable job does not request, generate, print, upload, or use a Supabase `service_role` API key. The local database superuser URL is held only in the runner process environment and is never printed or uploaded. The workflow has no deployment jobs.
+The disposable job has no `service_role` API-key dependency. Supabase CLI may generate local API keys as part of stack startup, but startup/status output is suppressed and those keys are not passed to test commands, logged, or uploaded. The local database superuser URL is held only in the runner process environment and is never printed or uploaded. The workflow has no deployment jobs.
 
 ## 4. Disposable Supabase fixture
 
