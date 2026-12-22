@@ -49,7 +49,7 @@ After the checks exist and have stable names, protect main with:
 - Block force pushes and branch deletion.
 - Do not make a skipped/nonexistent check appear as a passed test. Do not configure a required check until its job is actually present and meaningful.
 
-Branch protection/ruleset settings are not changed by the workflow commit; configure them separately with repository-admin access after reviewing actual check names.
+Current GitHub branch metadata reports main as unprotected. Branch protection/ruleset settings are not changed by the workflow commit; configure them separately with repository-admin access after reviewing actual check names.
 
 ## 3. Secret and environment boundaries
 
@@ -66,11 +66,12 @@ No Vercel or Android deployment job is included in the initial workflow. No secr
 
 ## 4. Phase 3 freeze and accepted waivers
 
-The following Phase 3 migration files are frozen. The CI contract guard pins their current Git blob IDs and fails if any are changed:
+The following Phase 3 migration files are frozen. This includes the four baseline migrations and the later RPC search-path hardening migration, which carries the seven-RPC security contract. The CI contract guard pins all five Git blob IDs and fails if any are changed:
 - supabase/migrations/20261221000000_shared_jar_phase3_revised_schema.sql
 - supabase/migrations/20261221162500_phase3_fk_indexes_and_rls_initplan.sql
 - supabase/migrations/20261221163000_move_rls_helpers_to_private_schema.sql
 - supabase/migrations/20261221163500_fix_private_helper_function_qualification.sql
+- supabase/migrations/20261221170000_harden_client_rpc_search_paths.sql
 
 The seven reviewed authenticated SECURITY DEFINER RPCs remain the approved Phase 3 contract:
 - accept_household_invitation
