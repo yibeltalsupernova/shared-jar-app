@@ -147,7 +147,7 @@ reset role;
 -- T03: own private ledger can be posted through RPC; direct ledger DML is denied.
 set local role authenticated;
 select set_config('request.jwt.claim.sub',(select member_a::text from test_ids),true);
-do $declare f record; before_balance numeric; after_balance numeric; activity_before integer; activity_after integer; ledger_rows integer;
+do $$declare f record; before_balance numeric; after_balance numeric; activity_before integer; activity_after integer; ledger_rows integer;
 begin
   select * into f from test_fixtures;
   select balance into before_balance from public.buckets where id=f.personal_member;
