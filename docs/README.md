@@ -5,9 +5,14 @@ This directory is the canonical source of truth for product, database, security,
 ## Project phase status — 2026-12-22
 
 - **Phase 3 (Database and Security): PASSED.** Formal project-owner sign-off is recorded in [PHASE3_VALIDATION.md](PHASE3_VALIDATION.md), including the accepted Leaked-Password Protection plan limitation, the seven reviewed authenticated SECURITY DEFINER RPC warnings, and deferred unused-index cleanup.
-- **Phase 4 (Repository and CI): PASSED on 2026-12-22.** PR #1 and PR #2 are merged; CI run #19 is green. The active `main` ruleset requires `Documentation and Phase 3 Contract` and `Disposable RLS Invariants`.
-- **Phase 5 (Application and UI): PR 1 ONLY is authorized** for read-only documentation reconciliation and a static application scaffold. PRs 2–8 remain unapproved.
-- **Production / Vercel / Android release:** UNTOUCHED. CI run #17 used only a disposable local Supabase stack.
+- **Phase 4 (Repository and CI): PASSED on 2026-12-22.** PR #3 and PR #4 are merged; CI run #24 is green. The active `main` ruleset requires Documentation and Phase 3 Contract, Disposable RLS Invariants, and Application Lint and Typecheck.
+- **Phase 5 (Application and UI): PR 1 and PR 2 are merged. PR 3 (Household onboarding and invitations) is open for review. PR 4+ remain unapproved.**
+- **Production / Vercel / Android release:** UNTOUCHED.
+
+## Phase 5 application milestones
+
+- [PR 2 — Browser authentication foundation](PHASE5_PR2_AUTH.md).
+- [PR 3 — Household onboarding and invitations](PHASE5_PR3_HOUSEHOLD.md) — approved RPC-based lifecycle, RLS-protected membership display, and invitation acceptance.
 
 ## Phase 4 document
 
@@ -33,7 +38,7 @@ This directory is the canonical source of truth for product, database, security,
 1. Update the applicable document in `docs/` first.
 2. Update the SQL migration and test suite to match the documented rule.
 3. Review the migration, tests, and docs together.
-4. Record the change and test evidence in [PHASE3_VALIDATION.md](PHASE3_VALIDATION.md).
+4. Record database/security changes in [PHASE3_VALIDATION.md](PHASE3_VALIDATION.md).
 5. Never describe a control as validated until its test has actually run successfully against the target PostgreSQL/Supabase version.
 
-Phase 3 validation is PASSED. This does not authorize Production deployment; any Production rollout requires separate explicit approval.
+Phase 3 and Phase 4 remain PASSED. PR 3 does not authorize a Production rollout; any Production deployment or migration requires separate explicit approval.

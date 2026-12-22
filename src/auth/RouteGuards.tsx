@@ -8,6 +8,8 @@ export function RequireAuth() {
 }
 export function GuestOnly() {
   const { session, loading } = useAuth();
+  const location = useLocation();
   if (loading) return <div className="auth-loading" role="status">Checking your session…</div>;
-  return session ? <Navigate to="/app" replace /> : <Outlet />;
+  const destination = (location.state as { from?: string } | null)?.from;
+  return session ? <Navigate to={destination?.startsWith('/') && !destination.startsWith('//') ? destination : '/app'} replace /> : <Outlet />;
 }
