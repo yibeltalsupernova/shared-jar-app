@@ -80,8 +80,9 @@ export const supabase = {
     const data = await authRequest<AuthResponse>('token?grant_type=password', { email, password });
     const session = normalizeSession(data); persist(session); return session;
   },
-  async signUp(email: string, password: string) {
-    const redirect = encodeURIComponent(`${window.location.origin}/app`);
+  async signUp(email: string, password: string, redirectPath = '/app') {
+    const safePath = redirectPath.startsWith('/') && !redirectPath.startsWith('//') ? redirectPath : '/app';
+    const redirect = encodeURIComponent(`${window.location.origin}${safePath}`);
     const data = await authRequest<AuthResponse>(`signup?redirect_to=${redirect}`, { email, password });
     if (data.access_token) persist(normalizeSession(data));
     return data;
