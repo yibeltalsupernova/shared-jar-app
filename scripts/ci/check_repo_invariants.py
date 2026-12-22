@@ -63,7 +63,7 @@ def check_frozen_migrations() -> None:
         ).strip()
         if actual != expected:
             fail(f"frozen Phase 3 migration changed: {path}; expected {expected}, got {actual}")
-    print("PASS: all four frozen Phase 3 migration blobs match the signed-off baseline")
+    print(f"PASS: all {len(FROZEN_MIGRATIONS)} frozen Phase 3 migration blobs match the signed-off baseline")
 
 
 def check_rpc_contract() -> None:
@@ -97,11 +97,51 @@ def check_rpc_contract() -> None:
     print("PASS: seven RPC contract, hardened search_path, T01–T14 suite, and Phase 3 waiver record")
 
 
+def check_disposable_fixture_contract() -> None:
+    config = ROOT / "supabase/config.toml"
+    seed = ROOT / "scripts/ci/seed_rls_auth_users.sql"
+    runner = ROOT / "scripts/ci/run_disposable_rls_tests.sh"
+    workflow = ROOT / ".github/workflows/ci.yml"
+    for path in (config, seed, runner, workflow):
+        if not path.is_file():
+            fail(f"disposable RLS fixture file is missing: {path.relative_to(ROOT)}")
+
+    config_text = config.read_text(encoding="utf-8")
+    if 'project_id = "shared-jar-ci"' not in config_text or "port = 54322" not in config_text:
+        fail("local Supabase project ID or database port does not match the fixture contract")
+
+    seed_text = seed.read_text(encoding="utf-8").lower()
+    fixture_ids = (
+        "11111111-1111-4111-8111-111111111111",
+        "22222222-2222-4222-8222-222222222222",
+        "33333333-3333-4333-8333-333333333333",
+        "44444444-4444-4444-8444-444444444444",
+    )
+    for fixture_id in fixture_ids:
+        if fixture_id not in seed_text:
+            fail(f"synthetic Auth fixture UUID missing: {fixture_id}")
+
+    runner_text = runner.read_text(encoding="utf-8")
+    for required in ("supabase start", "supabase db reset --no-seed", "supabase status -o env",
+                     "127.0.0.1", "54322", "shared_jar_phase3_security_tests.sql",
+                     "supabase stop --no-backup"):
+        if required not in runner_text:
+            fail(f"disposable runner is missing safety/execution contract: {required}")
+
+    workflow_text = workflow.read_text(encoding="utf-8")
+    if "disposable-rls:" not in workflow_text or "Disposable RLS Invariants" not in workflow_text:
+        fail("workflow is missing the Disposable RLS Invariants job")
+    if "scripts/ci/run_disposable_rls_tests.sh" not in workflow_text:
+        fail("workflow does not invoke the disposable RLS runner")
+    print("PASS: disposable local Supabase fixture and workflow safety contract")
+
+
 def main() -> None:
     check_markdown_links()
     check_frozen_migrations()
     check_rpc_contract()
-    print("PASS: repository CI static contract checks complete (not a live RLS test)")
+    check_disposable_fixture_contract()
+    print("PASS: repository CI static contract checks complete (live RLS execution is a separate job)")
 
 
 if __name__ == "__main__":
