@@ -1,7 +1,7 @@
 # Phase 4 Prep — Repository & CI
 
 - **Repo:** yibeltalsupernova/shared-jar-app
-- **Status:** Phase 4 (Repository & CI) **PASSED** on 2026-12-22 after PR #1 was merged and CI run #19 verified the disposable local T01–T14 security suite. Phase 5 (Application & UI) remains PAUSED.
+- **Status:** Phase 4 (Repository & CI) **PASSED** on 2026-12-22 after PR #1 was merged and CI run #19 verified the disposable local T01–T14 security suite. Phase 5 is authorized for PR 1 only: documentation reconciliation and static scaffold. PRs 2–8 remain unapproved.
 - **Baseline:** Phase 3 PASSED on 2026-12-21. All five Phase 3 migrations are frozen.
 - **Verified CI baseline:** GitHub Actions run #19 completed successfully with the active repository checks. The active `main` ruleset requires `Documentation and Phase 3 Contract` and `Disposable RLS Invariants`.
 - **PR #1:** merged into `main` as `d3b1bd23784f98db13b3f6b200326d465b722b23`.
@@ -117,7 +117,7 @@ The `docs/README.md` phase documents section should link to this document:
 
 [`Phase 4 repository and CI plan`](PHASE4_PREP.md) — required checks, branch protection, secrets boundaries, disposable RLS fixture, and frozen Phase 3 security contract.
 
-The root `README.md` should also link to `docs/PHASE4_PREP.md` and show Phase 4 as active for CI work only. Phase 5 remains paused.
+The root `README.md` links to `docs/PHASE4_PREP.md` and records Phase 3 and Phase 4 as PASSED. Phase 5 authorization is limited to PR 1 only.
 
 ## 8. Phase 4 completion gate
 
@@ -133,4 +133,4 @@ The root `README.md` should also link to `docs/PHASE4_PREP.md` and show Phase 4 
 
 **Phase 4 disposition — PASSED (2026-12-22):** PR #1 and PR #2 are merged, CI run #19 is green, and the active `main` ruleset requires the documentation contract and disposable RLS checks. Phase 5 PR 1 is separately authorized for a read-only documentation reconciliation and static scaffold only. PRs 2–8 remain unapproved.
 
-**Phase sequencing:** Phase 3 remains PASSED. Phase 5 (Application & UI) remains PAUSED until separate explicit project-owner approval. Production, Vercel, remote Supabase, and Android release remain UNTOUCHED.
+**Phase sequencing:** Phase 3 and Phase 4 remain PASSED. Phase 5 PR 1 is authorized for the documentation reconciliation and static scaffold only; PRs 2–8 remain unapproved. Production, Vercel, remote Supabase, and Android release remain UNTOUCHED.
