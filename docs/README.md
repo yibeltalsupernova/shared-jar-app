@@ -5,8 +5,8 @@ This directory is the canonical source of truth for product, database, security,
 ## Project phase status — 2026-12-22
 
 - **Phase 3 (Database and Security): PASSED.** Formal project-owner sign-off is recorded in [PHASE3_VALIDATION.md](PHASE3_VALIDATION.md), including the accepted Leaked-Password Protection plan limitation, the seven reviewed authenticated SECURITY DEFINER RPC warnings, and deferred unused-index cleanup.
-- **Phase 4 (Repository and CI): PASSED on 2026-12-22.** PR #1 merged as `d3b1bd23784f98db13b3f6b200326d465b722b23`; CI run [#17](https://github.com/yibeltalsupernova/shared-jar-app/actions/runs/51069443038) at `875d45d4adba9116f13d7e922c943e564c8be5a5` verified the documentation/Phase 3 contract and disposable local T01–T14 security suite. The active `main` ruleset still needs `Disposable RLS Invariants` added as a required check; this connection lacked ruleset write permission.
-- **Phase 5 (Application and UI): PAUSED** pending the project owner's separate, explicit approval.
+- **Phase 4 (Repository and CI): PASSED on 2026-12-22.** PR #1 and PR #2 are merged; CI run #19 is green. The active `main` ruleset requires `Documentation and Phase 3 Contract` and `Disposable RLS Invariants`.
+- **Phase 5 (Application and UI): PR 1 ONLY is authorized** for read-only documentation reconciliation and a static application scaffold. PRs 2–8 remain unapproved.
 - **Production / Vercel / Android release:** UNTOUCHED. CI run #17 used only a disposable local Supabase stack.
 
 ## Phase 4 document
@@ -36,4 +36,4 @@ This directory is the canonical source of truth for product, database, security,
 4. Record the change and test evidence in [PHASE3_VALIDATION.md](PHASE3_VALIDATION.md).
 5. Never describe a control as validated until its test has actually run successfully against the target PostgreSQL/Supabase version.
 
-Phase 3 is not approved for production deployment until the validation gate in `PHASE3_VALIDATION.md` is complete.
+Phase 3 validation is PASSED. This does not authorize Production deployment; any Production rollout requires separate explicit approval.

@@ -1,9 +1,9 @@
 # Phase 4 Prep — Repository & CI
 
 - **Repo:** yibeltalsupernova/shared-jar-app
-- **Status:** Phase 4 (Repository & CI) **PASSED** on 2026-12-22 after PR #1 was merged and CI run #17 verified the disposable local T01–T14 security suite. Phase 5 (Application & UI) remains PAUSED.
+- **Status:** Phase 4 (Repository & CI) **PASSED** on 2026-12-22 after PR #1 was merged and CI run #19 verified the disposable local T01–T14 security suite. Phase 5 is authorized for PR 1 only: documentation reconciliation and static scaffold. PRs 2–8 remain unapproved.
 - **Baseline:** Phase 3 PASSED on 2026-12-21. All five Phase 3 migrations are frozen.
-- **Verified CI baseline:** GitHub Actions run [#17](https://github.com/yibeltalsupernova/shared-jar-app/actions/runs/51069443038), commit `875d45d4adba9116f13d7e922c943e564c8be5a5`; all three workflow jobs completed successfully and the `Disposable RLS Invariants` log states `PASS: disposable local Supabase T01–T14 suite completed.` The application lint/typecheck steps were skipped because no `package.json` exists; that job is not evidence of application validation.
+- **Verified CI baseline:** GitHub Actions run #19 completed successfully with the active repository checks. The active `main` ruleset requires `Documentation and Phase 3 Contract` and `Disposable RLS Invariants`.
 - **PR #1:** merged into `main` as `d3b1bd23784f98db13b3f6b200326d465b722b23`.
 - **Production boundary:** No Vercel deployment, Android APK release, remote Supabase migration, or Production access was performed.
 
@@ -24,7 +24,7 @@ Product/security invariants remain:
 
 The workflow at `.github/workflows/ci.yml` runs on pull requests and pushes to `main`:
 1. **Documentation and Phase 3 Contract** — relative Markdown links, five frozen migration Git blob IDs, seven approved RPC names/search-path hardening, T01–T14 markers, and Phase 3 waiver record.
-2. **Application Lint and Typecheck** — remains non-required and reports a deliberate skip while no `package.json` exists. A skipped application job is not lint/typecheck evidence.
+2. **Application Lint and Typecheck** — now executes `npm ci`, `npm run lint`, and `npm run typecheck` against the committed static scaffold. This check is active and does not connect to Supabase.
 3. **Disposable RLS Invariants** — starts a fresh local Supabase stack, applies the frozen migrations, seeds four synthetic Auth users, and runs the complete T01–T14 SQL suite. The job has no GitHub secrets and is constrained to the local database endpoint.
 
 ### Branch protection / ruleset
@@ -35,9 +35,9 @@ The repository owner confirmed that the `main` ruleset is Active with:
 - Empty bypass list.
 - Restrict deletions and block force pushes.
 
-**Verified active ruleset state after PR #1 merge:** the repository's active `main` ruleset (`main`, ruleset ID `30219534`) requires `Documentation and Phase 3 Contract`, pull requests, and disallows deletion/non-fast-forward updates. It does not yet require `Disposable RLS Invariants`. The GitHub connection used for this work could read the ruleset but did not have an available write operation for ruleset edits. Repository administrator follow-up remains: add `Disposable RLS Invariants` as a required status check alongside `Documentation and Phase 3 Contract`.
+**Verified active ruleset state:** the repository's active `main` ruleset (`main`, ruleset ID `30219534`) requires pull requests and both `Documentation and Phase 3 Contract` and `Disposable RLS Invariants`; deletion and non-fast-forward updates are blocked. Application Lint and Typecheck is now an active CI check and should be added as a required check after its first successful run, if not already configured.
 
-`Application Lint and Typecheck` remains non-required, correctly, until application scaffolding exists and the job runs real lint/typecheck commands. Do not represent skipped lint/typecheck steps as validation evidence.
+The application lint/typecheck job now runs real commands from the committed scaffold. Do not represent a skipped step as validation evidence.
 
 ## 3. Secret and environment boundaries
 
@@ -117,20 +117,20 @@ The `docs/README.md` phase documents section should link to this document:
 
 [`Phase 4 repository and CI plan`](PHASE4_PREP.md) — required checks, branch protection, secrets boundaries, disposable RLS fixture, and frozen Phase 3 security contract.
 
-The root `README.md` should also link to `docs/PHASE4_PREP.md` and show Phase 4 as active for CI work only. Phase 5 remains paused.
+The root `README.md` links to `docs/PHASE4_PREP.md` and records Phase 3 and Phase 4 as PASSED. Phase 5 authorization is limited to PR 1 only.
 
 ## 8. Phase 4 completion gate
 
 - [x] Initial read-only CI workflow is committed and runs on PRs and pushes to `main`.
 - [x] Documentation/link and Phase 3 static contract checks pass.
 - [x] Disposable RLS invariant test job is implemented and green on GitHub Actions; run #17 verified T01–T14 on a fresh local Supabase stack.
-- [ ] Repository administrator adds `Disposable RLS Invariants` to the active `main` ruleset alongside `Documentation and Phase 3 Contract` (write permission unavailable during Phase 4 close-out).
-- [ ] Application lint/typecheck is active and required when application scaffolding exists.
+- [x] Active `main` ruleset requires `Disposable RLS Invariants` alongside `Documentation and Phase 3 Contract`.
+- [x] Application lint/typecheck is active and runs real `npm run lint` and `npm run typecheck` commands; require it in the ruleset after its first successful run.
 - [x] Secret/environment boundaries are documented; no privileged Supabase API key enters client/APK artifacts.
 - [x] Branch ruleset blocks deletion and force pushes and requires pull requests and passing checks (owner-confirmed).
 - [x] No deployment, Production migration, Vercel release, or Android signing was performed.
 - [x] Project owner requested Phase 4 close-out; PR #1 merged and CI run #17 verified. Phase 5 remains separately paused.
 
-**Phase 4 disposition — PASSED (2026-12-22):** PR #1 is merged and the static contract plus disposable local T01–T14 suite are green in CI run #17. The only remaining repository-administration follow-up is adding `Disposable RLS Invariants` to the active `main` ruleset; the GitHub connection lacked ruleset write access. `Application Lint and Typecheck` remains non-required because there is no application package manifest.
+**Phase 4 disposition — PASSED (2026-12-22):** PR #1 and PR #2 are merged, CI run #19 is green, and the active `main` ruleset requires the documentation contract and disposable RLS checks. Phase 5 PR 1 is separately authorized for a read-only documentation reconciliation and static scaffold only. PRs 2–8 remain unapproved.
 
-**Phase sequencing:** Phase 3 remains PASSED. Phase 5 (Application & UI) remains PAUSED until separate explicit project-owner approval. Production, Vercel, remote Supabase, and Android release remain UNTOUCHED.
+**Phase sequencing:** Phase 3 and Phase 4 remain PASSED. Phase 5 PR 1 is authorized for the documentation reconciliation and static scaffold only; PRs 2–8 remain unapproved. Production, Vercel, remote Supabase, and Android release remain UNTOUCHED.

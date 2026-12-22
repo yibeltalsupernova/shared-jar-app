@@ -1,6 +1,6 @@
 # Security and Privacy Model — Phase 3
 
-**Status:** Phase 3 NOT PASSED. T01–T14 SQL regression suite, two-session ownership race, private-helper route isolation, invitation authorization through real PostgREST access tokens, and member-removal authorization/RLS role simulations passed on a disposable Supabase PostgreSQL 17.12 project; remaining authenticated API checks are incomplete. Leaked-password protection is unavailable on the validation project's current Supabase plan.  
+**Status: Phase 3 PASSED** — formally approved by the project owner on 2026-12-21. The complete evidence and accepted dispositions are recorded in [PHASE3_VALIDATION.md](PHASE3_VALIDATION.md). All five Phase 3 migrations remain frozen.  
 **Scope:** PostgreSQL authorization, row-level security, household membership, invitation lifecycle, balance ledger, and privacy boundaries.
 
 ## 1. Non-negotiable privacy rules
@@ -207,6 +207,4 @@ A rollback-only authenticated-role/JWT simulation confirmed that a member cannot
 
 ## 11. Current status
 
-The corrected T01–T14 SQL regression suite completed without an uncaught SQL error on the disposable validation project using authenticated-role/JWT simulation. Member-removal authorization and post-removal RLS isolation also passed a separate rollback-only authenticated-role/JWT simulation. The two-session ownership race passed, and the private helper PostgREST route returned HTTP 404 after the user confirmed the `private` schema is not exposed. Invitation member-list isolation and revocation authorization also passed through real authenticated PostgREST sessions; other authenticated API checks remain partially complete. Leaked-password protection is unavailable on the current validation-project plan and remains a documented pre-launch hardening item. The security gate remains open.
-
-After the private-schema migration, Supabase Security Advisor reports seven authenticated-callable SECURITY DEFINER functions: the seven intended lifecycle/ledger RPCs. It no longer reports the two authorization helpers. The `anon` role has no schema usage or helper execute privileges. The `private` schema must still be confirmed absent from the project's API Exposed schemas before the PostgREST check. See [PHASE3_VALIDATION.md](PHASE3_VALIDATION.md) for exact environment and evidence.
+Phase 3 security validation is PASSED. The final review confirmed the shared/private data boundary, the absence of Personal Allowance transaction details from shared activity, the approved RPC exposure and grants, and the required API privacy checks. The `private` schema is not exposed through the Supabase API and its helper route returned HTTP 404. The seven reviewed authenticated-callable SECURITY DEFINER warnings and the current-plan leaked-password limitation are accepted and documented; unused-index cleanup is deferred. These dispositions do not reopen the Phase 3 gate. See [PHASE3_VALIDATION.md](PHASE3_VALIDATION.md) for exact evidence and sign-off.
