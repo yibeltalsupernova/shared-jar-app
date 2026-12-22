@@ -1,10 +1,10 @@
 # Phase 4 Prep — Repository & CI
 
 - **Repo:** yibeltalsupernova/shared-jar-app
-- **Status:** Phase 4 (Repository & CI) **PASSED** on 2026-12-22 after PR #1 was merged and CI run #19 verified the disposable local T01–T14 security suite. Phase 5 PRs 1 and 2 are merged. PR 3 (household onboarding and invitations) is authorized as a separate application milestone; PR 4+ remain unapproved.
+- **Status:** Phase 4 (Repository & CI) **PASSED** on 2026-12-22 after CI run #24 verified all three required checks, including the disposable local T01–T14 security suite. Phase 5 PRs 1 and 2 are merged. PR 3 (household onboarding and invitations) is authorized as a separate application milestone; PR 4+ remain unapproved.
 - **Baseline:** Phase 3 PASSED on 2026-12-21. All five Phase 3 migrations are frozen.
-- **Verified CI baseline:** GitHub Actions run #19 completed successfully with the active repository checks. The active `main` ruleset requires `Documentation and Phase 3 Contract` and `Disposable RLS Invariants`.
-- **PR #1:** merged into `main` as `d3b1bd23784f98db13b3f6b200326d465b722b23`.
+- **Verified CI baseline:** GitHub Actions run #19 completed successfully with the active repository checks. The active `main` ruleset requires `Documentation and Phase 3 Contract`, `Disposable RLS Invariants`, and `Application Lint and Typecheck`.
+- **Phase 5 PR #1 (GitHub PR #3):** merged into `main` as `d3b1bd23784f98db13b3f6b200326d465b722b23`.
 - **Production boundary:** No Vercel deployment, Android APK release, remote Supabase migration, or Production access was performed.
 
 ## 1. Repository baseline and scope
@@ -131,6 +131,6 @@ The root `README.md` links to `docs/PHASE4_PREP.md` and records Phase 3 and Phas
 - [x] No deployment, Production migration, Vercel release, or Android signing was performed.
 - [x] Project owner requested Phase 4 close-out; PR #1 merged and CI run #17 verified. Phase 5 PR 3 is the currently authorized milestone.
 
-**Phase 4 disposition — PASSED (2026-12-22):** PR #1 and PR #2 are merged, CI run #19 is green, and the active `main` ruleset requires the documentation contract and disposable RLS checks. Phase 5 PR 1 is separately authorized for a read-only documentation reconciliation and static scaffold only. PRs 2–8 remain unapproved.
+**Phase 4 disposition — PASSED (2026-12-22):** Phase 5 PR #1 (GitHub PR #3) and PR #2 (GitHub PR #4) are merged; CI run #24 is green; the active `main` ruleset requires all three checks. Phase 5 PR #3 is the currently authorized household onboarding and invitations milestone. PR 4+ remain unapproved.
 
 **Phase sequencing:** Phase 3 and Phase 4 remain PASSED. Phase 5 PRs 1 and 2 are merged; PR 3 (household onboarding and invitations) is the currently authorized milestone. PR 4+ remain unapproved. Production, Vercel, remote Supabase, and Android release remain UNTOUCHED.
