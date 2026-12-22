@@ -5,7 +5,7 @@ This directory is the canonical source of truth for product, database, security,
 ## Project phase status — 2026-12-22
 
 - **Phase 3 (Database and Security): PASSED.** Formal project-owner sign-off is recorded in [PHASE3_VALIDATION.md](PHASE3_VALIDATION.md), including the accepted Leaked-Password Protection plan limitation, the seven reviewed authenticated SECURITY DEFINER RPC warnings, and deferred unused-index cleanup.
-- **Phase 4 (Repository and CI): UNPAUSED** for CI planning and the safe, non-deploying workflow foundation only.
+- **Phase 4 (Repository and CI): UNPAUSED** for safe, non-deploying Repository & CI work, including the disposable local RLS fixture.
 - **Phase 5 (Application and UI): PAUSED** pending the project owner's separate, explicit approval.
 - **Production:** untouched; Phase 3 validation and sign-off used only the disposable validation project.
 
