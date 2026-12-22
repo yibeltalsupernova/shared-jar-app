@@ -1,13 +1,13 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 function AuthCard({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
   return <main className="auth-page"><section className="auth-card"><div className="auth-brand"><span className="brand-mark">SJ</span><span className="brand-name">Shared Jar</span></div><p className="eyebrow">A CALMER WAY TO PLAN TOGETHER</p><h1>{title}</h1><p className="page-description">{intro}</p>{children}</section></main>;
 }
 function Message({ value, error = false }: { value: string; error?: boolean }) { return value ? <p className={error ? 'form-message error' : 'form-message'} role="status">{value}</p> : null; }
 export function LoginPage() {
-  const [email,setEmail]=useState(''); const [password,setPassword]=useState(''); const [message,setMessage]=useState(''); const [busy,setBusy]=useState(false); const [params]=useSearchParams(); const navigate=useNavigate();
-  async function submit(e: FormEvent) { e.preventDefault(); setBusy(true); setMessage(''); try { await supabase.signInWithPassword(email.trim(),password); navigate(params.get('next') || '/app',{replace:true}); } catch(err) { setMessage(err instanceof Error ? err.message : 'Unable to sign in.'); } finally { setBusy(false); } }
+  const [email,setEmail]=useState(''); const [password,setPassword]=useState(''); const [message,setMessage]=useState(''); const [busy,setBusy]=useState(false); const navigate=useNavigate(); const location=useLocation();
+  async function submit(e: FormEvent) { e.preventDefault(); setBusy(true); setMessage(''); try { await supabase.signInWithPassword(email.trim(),password); navigate((location.state as { from?: string } | null)?.from || '/app',{replace:true}); } catch(err) { setMessage(err instanceof Error ? err.message : 'Unable to sign in.'); } finally { setBusy(false); } }
   return <AuthCard title="Welcome back" intro="Sign in to continue planning with your household."><form onSubmit={submit} className="auth-form"><label>Email<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} /></label><label>Password<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} /></label><Message value={message} error/><button className="primary-button" disabled={busy}>{busy?'Signing in…':'Sign in'}</button></form><div className="auth-links"><Link to="/reset-password">Forgot password?</Link><span>New to Shared Jar? <Link to="/register">Create an account</Link></span></div></AuthCard>;
 }
 export function RegisterPage() {

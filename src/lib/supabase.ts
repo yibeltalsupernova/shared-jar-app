@@ -22,10 +22,10 @@ function scheduleRefresh() {
   const delay = Math.max(1000, currentSession.expires_at * 1000 - Date.now() - 60_000);
   refreshTimer = setTimeout(() => { void refreshSession(); }, Math.min(delay, 2_147_000_000));
 }
-async function authRequest<T>(path: string, body?: Record<string, unknown>, accessToken?: string): Promise<T> {
+async function authRequest<T>(path: string, body?: Record<string, unknown>, accessToken?: string, method?: 'POST' | 'PUT'): Promise<T> {
   if (!configured()) throw new Error('Authentication is not configured. Add the public Supabase URL and anon/publishable key.');
   const response = await fetch(`${url}/auth/v1/${path}`, {
-    method: body === undefined ? 'GET' : 'POST',
+    method: method || (body === undefined ? 'GET' : 'POST'),
     headers: { apikey: anonKey!, 'Content-Type': 'application/json', ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
@@ -88,8 +88,8 @@ export const supabase = {
   },
   async signOut() {
     initialize();
-    if (currentSession) await authRequest<unknown>('logout', {}, currentSession.access_token);
-    persist(null);
+    try { if (currentSession) await authRequest<unknown>('logout', {}, currentSession.access_token); }
+    finally { persist(null); }
   },
   async resetPasswordForEmail(email: string) {
     const redirect = encodeURIComponent(`${window.location.origin}/reset-password`);
@@ -98,7 +98,7 @@ export const supabase = {
   async updatePassword(password: string) {
     initialize();
     if (!currentSession) throw new Error('Open the password recovery link from your email first.');
-    await authRequest<unknown>('user', { password }, currentSession.access_token);
+    await authRequest<unknown>('user', { password }, currentSession.access_token, 'PUT');
     persist(null);
   },
   isConfigured: configured,
