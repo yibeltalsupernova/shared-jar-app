@@ -6,7 +6,7 @@ This directory is the canonical source of truth for product, database, security,
 
 - **Phase 3 (Database and Security): PASSED.** Formal project-owner sign-off is recorded in [PHASE3_VALIDATION.md](PHASE3_VALIDATION.md), including the accepted Leaked-Password Protection plan limitation, the seven reviewed authenticated SECURITY DEFINER RPC warnings, and deferred unused-index cleanup.
 - **Phase 4 (Repository and CI): PASSED on 2026-12-22.** PR #3 and PR #4 are merged; CI run #24 is green. The active `main` ruleset requires Documentation and Phase 3 Contract, Disposable RLS Invariants, and Application Lint and Typecheck.
-- **Phase 5 (Application and UI): PR 1 and PR 2 are merged. PR 3 (Household onboarding and invitations) is open for review. PR 4+ remain unapproved.**
+- **Phase 5 (Application and UI): PR 1 (GitHub PR #3), PR 2 (GitHub PR #4), and PR 3 (GitHub PR #5 — Household onboarding and invitations) are merged. PR 4 (Shared buckets, read-only) is pending separate project-owner approval; no PR 4 work has started.**
 - **Production / Vercel / Android release:** UNTOUCHED.
 
 ## Phase 5 application milestones

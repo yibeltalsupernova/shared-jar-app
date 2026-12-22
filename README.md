@@ -17,7 +17,7 @@ The canonical project documentation lives in [docs/](docs/README.md).
 
 - **Phase 3 (Database and Security):** PASSED. Formal project-owner sign-off is recorded in [docs/PHASE3_VALIDATION.md](docs/PHASE3_VALIDATION.md). All five Phase 3 migrations remain frozen.
 - **Phase 4 (Repository and CI):** PASSED on 2026-12-22. Phase 5 PR #1 (GitHub PR #3) and PR #2 (GitHub PR #4) are merged; CI run #24 is green. The active `main` ruleset requires all three checks: Documentation and Phase 3 Contract, Disposable RLS Invariants, and Application Lint and Typecheck. See [docs/PHASE4_PREP.md](docs/PHASE4_PREP.md).
-- **Phase 5 (Application and UI):** PR 1 and PR 2 are merged. PR 3 (Household onboarding and invitations) is open for review. PR 4+ remain unapproved.
+- **Phase 5 (Application and UI):** PR 1 (GitHub PR #3), PR 2 (GitHub PR #4), and PR 3 (GitHub PR #5 — Household onboarding and invitations) are merged. PR 4 (Shared buckets, read-only) is pending separate project-owner approval; no PR 4 work has started.
 - **Production / Vercel / Android release:** UNTOUCHED.
 
 ### Phase 3 migrations (reference from repo root)
