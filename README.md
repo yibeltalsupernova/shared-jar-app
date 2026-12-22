@@ -12,10 +12,10 @@ The canonical project documentation lives in [docs/](docs/README.md).
 
 **Documentation rule:** Update the relevant files in docs/ whenever database schema, security policy, or product rules change. Keep migrations and tests synchronized with those documented decisions.
 
-## Project phase status — 2026-12-21
+## Project phase status — 2026-12-22
 
 - **Phase 3 (Database and Security):** PASSED. Formal project-owner sign-off is recorded in [docs/PHASE3_VALIDATION.md](docs/PHASE3_VALIDATION.md), including the accepted Leaked-Password Protection plan limitation, the seven reviewed authenticated `SECURITY DEFINER` RPC warnings, and deferred unused-index cleanup.
-- **Phase 4 (Repository and CI):** PAUSED pending the project owner's separate, explicit approval (prep notes in [docs/PHASE4_PREP.md](docs/PHASE4_PREP.md)).
+- **Phase 4 (Repository and CI):** UNPAUSED for CI planning and the safe, non-deploying workflow foundation only; see [docs/PHASE4_PREP.md](docs/PHASE4_PREP.md).
 - **Phase 5 (Application and UI):** PAUSED pending the project owner's separate, explicit approval.
 - **Production:** untouched; Phase 3 validation and sign-off used only the disposable validation project.
 
