@@ -1,7 +1,7 @@
 # Phase 5 PR 4 — Shared buckets (read-only)
 
-**Status:** Open for review; not merged and not production-validated.  
-**Base:** `main` at `0d1dccc4e80ac03bbe42f6d0dc3c43caa6d8b7d3`.  
+**Status:** Merged as GitHub PR #7; not production-validated.  
+**Merge commit:** `38b36849979457a84e880fb5494f4a69ebd13029`.  
 **Scope:** Read-only browser presentation of the three household-shared bucket types and shared activity. No SQL migration, database policy, RPC, or Phase 3 contract change is included.
 
 ## Included

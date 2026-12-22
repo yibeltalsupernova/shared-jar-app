@@ -132,5 +132,8 @@ export const supabase = {
     const query = new URLSearchParams({ select: '*', ...filters });
     return dataRequest<T>(`${encodeURIComponent(table)}?${query.toString()}`, 'GET');
   },
+  async insertRows(table: string, body: Record<string, unknown>) {
+    return dataRequest<unknown>(encodeURIComponent(table), 'POST', body);
+  },
   isConfigured: configured,
 };
