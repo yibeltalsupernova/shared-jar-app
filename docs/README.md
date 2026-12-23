@@ -6,14 +6,14 @@ This directory is the canonical source of truth for product, database, security,
 
 - **Phase 3 (Database and Security): PASSED.** Formal project-owner sign-off is recorded in [PHASE3_VALIDATION.md](PHASE3_VALIDATION.md), including the accepted Leaked-Password Protection plan limitation, the seven reviewed authenticated SECURITY DEFINER RPC warnings, and deferred unused-index cleanup.
 - **Phase 4 (Repository and CI): PASSED on 2026-12-22.** The active `main` ruleset requires Documentation and Phase 3 Contract, Disposable RLS Invariants, and Application Lint and Typecheck.
-- **Phase 5 (Application and UI): PRs 1–5 are merged.** PR 5 (Private Personal Allowance) was squash-merged as GitHub PR #8. Documentation reconciliation PR #9 was merged at `92c11f05e02779cf64527ce5264661aa52727103`. **PR 6 (Controlled Financial Operations — Shared Buckets) is open as a draft and is not merged.**
+- **Phase 5 (Application and UI): PRs 1–5 are merged.** PR 5 (Private Personal Allowance) was squash-merged as GitHub PR #8. Documentation reconciliation PR #9 was merged at `92c11f05e02779cf64527ce5264661aa52727103`. **PR 6 (Controlled Financial Operations — Shared Buckets) remains open as a draft and is not merged.** Its live PostgreSQL owner-allocation RPC test, member-denial probe, and owner/member Personal Allowance privacy checks passed on 2026-12-23; the real hosted Preview browser-form owner submission remains pending. See [PR 6 validation](PHASE5_PR6_SHARED_OPERATIONS.md).
 - **Production / Vercel / Android release:** UNTOUCHED.
 
 ## Phase 5 application milestones
 
 - [PR 4 — Shared buckets (read-only)](PHASE5_PR4_SHARED_BUCKETS.md) — merged as GitHub PR #7; three shared bucket types and active-member shared activity.
 - [PR 5 — Private Personal Allowance](PHASE5_PR5_PRIVATE_ALLOWANCE.md) — squash-merged as GitHub PR #8; owner-only balance and private ledger-entry screen.
-- [PR 6 — Controlled shared-bucket allocations](PHASE5_PR6_SHARED_OPERATIONS.md) — draft only; positive owner-authorized allocations through the existing ledger RPC, shared ledger history, and privacy regression guards.
+- [PR 6 — Controlled shared-bucket allocations](PHASE5_PR6_SHARED_OPERATIONS.md) — open draft; positive owner-authorized allocations through the existing ledger RPC, shared ledger history, and privacy regression guards. Database-side owner RPC and privacy tests passed; hosted Preview browser-form submission remains pending.
 
 - [PR 2 — Browser authentication foundation](PHASE5_PR2_AUTH.md).
 - [PR 3 — Household onboarding and invitations](PHASE5_PR3_HOUSEHOLD.md) — approved RPC-based lifecycle, RLS-protected membership display, and invitation acceptance.
