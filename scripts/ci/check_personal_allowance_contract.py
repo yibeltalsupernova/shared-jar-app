@@ -53,7 +53,7 @@ require("personalAllowance" not in OPERATIONS and "personal_allowance" not in OP
         "shared operations module must not reference Personal Allowance")
 require("shared_activity_events" not in OPERATIONS,
         "shared operation module must not directly write shared activity")
-require("only owner can mutate shared bucket balance" in TESTS
+require("ordinary member cannot mutate shared bucket balance" in TESTS
         and "shared ledger event should be visible in shared activity" in TESTS,
         "existing disposable RLS tests must retain shared-owner authorization and activity assertions")
 
