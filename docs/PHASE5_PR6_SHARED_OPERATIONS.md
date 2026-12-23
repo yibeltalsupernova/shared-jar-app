@@ -187,3 +187,22 @@ No new owner allocation or privacy browser test could be run because this inspec
 **Audit gate:** Phase 3 is formally recorded as PASSED in `docs/PHASE3_VALIDATION.md` (project-owner sign-off dated 2026-12-21). The separate Phase 3 RLS/auth audit sign-off required before marking this PR ready is not evidenced as complete by the current records and remains an independent gate.
 
 PR #10 remains open as a draft. `main`, Production, and Supabase Production remain untouched.
+
+
+## Re-run after user granted scoped Preview access — 2026-12-23
+
+**Target deployment:** `dpl_5rohChgmUDq6Cwgj5AsqtKN6J1MJ`, URL `https://shared-jar-rczdud5vw-yibeltalsupernova.vercel.app`, READY, branch `phase5/pr6-shared-bucket-operations`, commit `1f9355965db59979870465118c294cc20857d430`.
+
+**Browser result:** BLOCKED before app load. A fresh Playwright Chromium browser in the Vercel desktop sandbox navigated to the Preview and was redirected to `https://vercel.com/login?next=/sso-api...`; final page title was `Login – Vercel`, HTTP status 200. This sandbox browser did not inherit the user's Vercel account session or scoped access grant. The Vercel authenticated fetch helper separately returned HTTP 200 and the expected Shared Jar HTML (title `Shared Jar`), but an HTML fetch is not an interactive browser session and cannot submit the form.
+
+- Owner browser allocation form submission: **BLOCKED / NOT RUN**.
+- Owner and invitee shared-bucket browser visibility: **NOT RE-VERIFIED**.
+- Owner/member/invitee Personal Allowance browser privacy: **NOT RE-VERIFIED**.
+- Member allocation denial through browser: **BLOCKED / NOT RUN**.
+- No allocation was submitted; no Supabase row, balance, ledger, or activity was changed by this attempt.
+
+**Do not treat historical evidence as a new browser pass:** prior DB authenticated-role/PostgREST RLS tests and earlier browser observations remain historical. No direct RPC was used to substitute for the required browser form submission.
+
+**Access limitation:** user reports granting scoped Preview access to their account. The isolated Vercel desktop Chromium session still has no corresponding interactive Vercel login cookie. I did not create a shareable bypass URL (which could be used by anyone holding it), alter Vercel protection, or ask for credentials. To proceed with browser testing, the authenticated browser session itself must be made available to the test browser, or the approved staging/local-dev route must be provisioned with the existing test sessions without sharing passwords/tokens.
+
+**Phase 3 audit gate:** formal Phase 3 PASS remains recorded in `docs/PHASE3_VALIDATION.md`. The separate Phase 3 RLS/auth audit sign-off remains **NOT CONFIRMED / STILL MISSING** in the current evidence set. Keep PR #10 in draft.
