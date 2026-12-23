@@ -32,3 +32,65 @@ After a preview is available, verify with the existing PR #10 owner and invitee 
 - Keyboard: skip link is reachable, focus indicator is visible, and navigation is announced as a navigation landmark.
 - Android safe areas: header and bottom content are not obscured by system insets.
 - On PR #10 Preview, confirm owner/member shared-bucket visibility and Personal Allowance privacy remain unchanged; this UI-only branch does not replace PR #10's pending hosted owner-form end-to-end check.
+
+
+## Hosted Preview verification attempt — 2026-12-23
+
+Preview deployment: `dpl_37NTgomzXNZYpVsuA5QDLB9Mbi3o`  
+Branch: `phase5/mobile-capacitor-ui-polish`  
+Commit: `b5b6152c53e3f6a4a1548876f144121076595480`  
+Deployment status: **READY**  
+Preview HTML: HTTP 200; title `Shared Jar`; viewport meta includes
+`width=device-width, initial-scale=1.0, viewport-fit=cover`.
+
+### Browser checks — blocked, not passed
+
+A browser session was opened against the hosted Preview using the temporary
+Vercel access link. The browser was redirected to the Vercel login screen
+(`Login – Vercel`) instead of loading the Shared Jar application. Therefore
+the following measurements were not valid measurements of the application:
+
+| Requested check | Attempted result | Disposition |
+|---|---|---|
+| 320px phone | Browser displayed Vercel login; document width equalled 320px | **BLOCKED** — app shell did not load |
+| 360px phone | Browser displayed Vercel login; document width equalled 360px | **BLOCKED** |
+| 390px phone | Browser displayed Vercel login; document width equalled 390px | **BLOCKED** |
+| 768px tablet | Browser displayed Vercel login; document width equalled 768px | **BLOCKED** |
+| 1024px tablet | Browser displayed Vercel login; document width equalled 1024px | **BLOCKED** |
+| Skip-to-content / keyboard focus | First Tab focused the Vercel login page's own skip link; the app's `.skip-link` was absent | **BLOCKED** |
+| Horizontal app navigation | App navigation landmark and sidebar were absent | **BLOCKED** |
+| Keyboard-open behavior | A 500px viewport-height resize was attempted on the Vercel login page only | **BLOCKED** — no app form/input was available |
+| Android safe-area behavior | Viewport-fit metadata was confirmed in HTML; physical safe-area inset behavior was not observable | **PARTIAL** — code-level metadata only; device check pending |
+
+The browser test did not reach the app. No app-level layout, navigation,
+focus, form, keyboard, or privacy behavior is claimed as passed from this
+attempt. In particular, a desktop viewport-height resize is not equivalent
+to testing the Android software keyboard.
+
+### Automated and deployment evidence
+
+GitHub Actions **Run #55** (run ID `51392301779`, commit
+`b5b6152c53e3f6a4a1548876f144121076595480`) completed successfully:
+- Documentation and Phase 3 Contract — PASS.
+- Application Lint and Typecheck — PASS (dependency installation, lint,
+  and typecheck steps all successful).
+- Disposable RLS Invariants — PASS; the T01–T14 suite completed successfully.
+
+The Vercel Preview build also completed successfully and deployment is READY.
+No Capacitor dependencies or native project setup were added.
+
+### Remaining blockers before UI verification / sign-off
+
+1. Obtain a browser session that can reach the protected Preview app rather
+   than the Vercel login screen.
+2. Repeat the 320px, 360px, 390px, and tablet layout checks against the app.
+3. Verify the app skip link, focus ring, horizontal navigation, and actual
+   interactive form behavior.
+4. Verify keyboard-open and safe-area behavior on a real or suitable Android
+   device/emulator.
+5. Complete the separate PR #10 hosted owner-form submission and owner/member
+   privacy checks recorded in the PR #10 validation document.
+
+PR #11 remains a draft. It must not be marked ready for review until the
+Phase 3 RLS/auth audit sign-off and the required hosted checks are complete.
+Production and `main` remain untouched.
