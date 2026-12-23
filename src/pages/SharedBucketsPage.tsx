@@ -1,14 +1,20 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { getActiveHouseholds, getActiveMembers, type HouseholdWithMembership, type Membership } from '../lib/households';
 import { getSharedActivity, getSharedBuckets, type SharedActivityEvent, type SharedBucket, type SharedBucketType } from '../lib/sharedBuckets';
+import {
+  allocateToSharedBucket,
+  getSharedBucketTransactions,
+  type SharedBucketTransaction,
+} from '../lib/sharedBucketTransactions';
 
 type HouseholdSharedView = {
   item: HouseholdWithMembership;
   members: Membership[];
   buckets: SharedBucket[];
   activity: SharedActivityEvent[];
+  transactions: Record<string, SharedBucketTransaction[]>;
 };
 
 const BUCKETS: { type: SharedBucketType; title: string; description: string }[] = [
@@ -37,7 +43,11 @@ export function SharedBucketsPage() {
   const { session } = useAuth();
   const [views, setViews] = useState<HouseholdSharedView[]>([]);
   const [loading, setLoading] = useState(true);
+  const [busyBucket, setBusyBucket] = useState('');
   const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+  const [amounts, setAmounts] = useState<Record<string, string>>({});
+  const [memos, setMemos] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
     if (!session?.user.id) return;
@@ -51,7 +61,11 @@ export function SharedBucketsPage() {
           getSharedBuckets(item.household.id),
           getSharedActivity(item.household.id),
         ]);
-        return { item, members, buckets, activity };
+        const transactionPairs = await Promise.all(buckets.map(async (bucket) => [
+          bucket.id,
+          await getSharedBucketTransactions(item.household.id, bucket),
+        ] as const));
+        return { item, members, buckets, activity, transactions: Object.fromEntries(transactionPairs) };
       }));
       setViews(nextViews);
     } catch (cause) {
@@ -64,6 +78,35 @@ export function SharedBucketsPage() {
 
   useEffect(() => { void load(); }, [load]);
 
+  async function submitAllocation(event: FormEvent, household: HouseholdSharedView['item'], bucket: SharedBucket) {
+    event.preventDefault();
+    setError('');
+    setMessage('');
+    const rawAmount = amounts[bucket.id] || '';
+    const amount = Number(rawAmount);
+    const memo = memos[bucket.id] || '';
+    if (!Number.isFinite(amount) || amount <= 0 || Math.round(amount * 100) !== amount * 100) {
+      setError('Enter a positive amount with no more than two decimal places.');
+      return;
+    }
+    if (memo.length > 240) {
+      setError('Keep the note to 240 characters or fewer.');
+      return;
+    }
+    setBusyBucket(bucket.id);
+    try {
+      await allocateToSharedBucket({ householdId: household.household.id, bucket, amount, memo });
+      setAmounts((current) => ({ ...current, [bucket.id]: '' }));
+      setMemos((current) => ({ ...current, [bucket.id]: '' }));
+      setMessage('The shared bucket allocation was recorded.');
+      await load();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'The allocation could not be saved. Please try again.');
+    } finally {
+      setBusyBucket('');
+    }
+  }
+
   return (
     <section className="page-card shared-buckets-page">
       <p className="eyebrow">YOUR SHARED PLAN</p>
@@ -72,6 +115,7 @@ export function SharedBucketsPage() {
 
       {loading && <p className="page-description" role="status">Loading shared household information…</p>}
       {error && <div className="shared-load-error" role="alert"><p>{error}</p><button className="secondary-button" type="button" onClick={() => void load()}>Try again</button></div>}
+      {message && <p className="form-message" role="status">{message}</p>}
 
       {!loading && !error && views.length === 0 && (
         <div className="empty-state">
@@ -80,14 +124,16 @@ export function SharedBucketsPage() {
         </div>
       )}
 
-      {!loading && !error && views.map(({ item, members, buckets, activity }) => {
+      {!loading && !error && views.map((view) => {
+        const { item, members, buckets, activity, transactions } = view;
         const actorNames = new Map<string, string>(members.map((member) => [member.user_id, member.display_name] as const));
+        const isOwner = item.membership.role === 'owner';
         return (
           <article className="shared-household-panel" key={item.household.id}>
             <div className="shared-household-heading">
               <div>
                 <h2>{item.household.name}</h2>
-                <p>{item.household.currency} · {item.membership.role === 'owner' ? 'Owner' : 'Member'}</p>
+                <p>{item.household.currency} · {isOwner ? 'Owner' : 'Member'}</p>
               </div>
               <Link className="subtle-link" to="/app/household">Household members</Link>
             </div>
@@ -105,6 +151,55 @@ export function SharedBucketsPage() {
                         {Number(bucket.target_amount) > 0 && (
                           <p className="shared-bucket-target">Planned amount: {formatAmount(bucket.target_amount, item.household.currency)}</p>
                         )}
+                        {isOwner && (
+                          <form className="shared-allocation-form" onSubmit={(event) => void submitAllocation(event, item, bucket)}>
+                            <h4>Record an allocation</h4>
+                            <label>
+                              Amount ({item.household.currency})
+                              <input
+                                type="number"
+                                min="0.01"
+                                step="0.01"
+                                inputMode="decimal"
+                                required
+                                value={amounts[bucket.id] || ''}
+                                onChange={(event) => setAmounts((current) => ({ ...current, [bucket.id]: event.target.value }))}
+                                disabled={busyBucket === bucket.id}
+                                placeholder="0.00"
+                              />
+                            </label>
+                            <label>
+                              Note (optional)
+                              <input
+                                type="text"
+                                maxLength={240}
+                                value={memos[bucket.id] || ''}
+                                onChange={(event) => setMemos((current) => ({ ...current, [bucket.id]: event.target.value }))}
+                                disabled={busyBucket === bucket.id}
+                                placeholder="A short shared note"
+                              />
+                            </label>
+                            <button className="secondary-button" type="submit" disabled={busyBucket === bucket.id}>
+                              {busyBucket === bucket.id ? 'Saving…' : 'Record allocation'}
+                            </button>
+                          </form>
+                        )}
+                        <div className="shared-bucket-history">
+                          <h4>Recent allocations and activity</h4>
+                          {(transactions[bucket.id] || []).length === 0 ? (
+                            <p className="shared-activity-empty">No ledger entries yet.</p>
+                          ) : (
+                            <ol>
+                              {(transactions[bucket.id] || []).map((transaction) => (
+                                <li key={transaction.id}>
+                                  <span>{transaction.memo || transaction.transaction_type.replaceAll('_', ' ')}</span>
+                                  <strong>{Number(transaction.amount) > 0 ? '+' : '−'}{formatAmount(Math.abs(Number(transaction.amount)), item.household.currency)}</strong>
+                                  <time dateTime={transaction.created_at}>{formatDate(transaction.created_at)}</time>
+                                </li>
+                              ))}
+                            </ol>
+                          )}
+                        </div>
                       </>
                     ) : (
                       <>
@@ -142,7 +237,7 @@ export function SharedBucketsPage() {
         );
       })}
 
-      <p className="scope-note">This view is read-only. Personal Allowance remains in its separate private area and is not included in shared buckets or shared activity.</p>
+      <p className="scope-note">Shared allocations are recorded through the authorized ledger operation. Personal Allowance remains in its separate private area and is not included in shared buckets or shared activity.</p>
     </section>
   );
 }
