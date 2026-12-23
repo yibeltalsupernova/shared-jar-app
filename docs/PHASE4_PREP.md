@@ -1,7 +1,7 @@
 # Phase 4 Prep — Repository & CI
 
 - **Repo:** yibeltalsupernova/shared-jar-app
-- **Status:** Phase 4 (Repository & CI) **PASSED** on 2026-12-22 after CI run #24 verified all three required checks, including the disposable local T01–T14 security suite. Phase 5 PRs 1 and 2 are merged. PR 3 (household onboarding and invitations) is authorized as a separate application milestone; PR 4+ remain unapproved.
+- **Status:** Phase 4 (Repository & CI) **PASSED** on 2026-12-22 after CI run #24 verified all three required checks, including the disposable local T01–T14 security suite. The Phase 5 sequencing notes in this Phase 4 close-out record are historical snapshots only; the current Phase 5 status and authorization are maintained in [docs/README.md](README.md).
 - **Baseline:** Phase 3 PASSED on 2026-12-21. All five Phase 3 migrations are frozen.
 - **Verified CI baseline:** GitHub Actions run #19 completed successfully with the active repository checks. The active `main` ruleset requires `Documentation and Phase 3 Contract`, `Disposable RLS Invariants`, and `Application Lint and Typecheck`.
 - **Phase 5 PR #1 (GitHub PR #3):** merged into `main` as `d3b1bd23784f98db13b3f6b200326d465b722b23`.
@@ -117,7 +117,7 @@ The `docs/README.md` phase documents section should link to this document:
 
 [`Phase 4 repository and CI plan`](PHASE4_PREP.md) — required checks, branch protection, secrets boundaries, disposable RLS fixture, and frozen Phase 3 security contract.
 
-The root `README.md` links to `docs/PHASE4_PREP.md` and records Phase 3 and Phase 4 as PASSED. Phase 5 PRs 1 and 2 are merged; PR 3 is the currently authorized milestone.
+The root `README.md` links to `docs/PHASE4_PREP.md` and records Phase 3 and Phase 4 as PASSED. Phase 5 sequencing in this Phase 4 close-out document is historical; consult [docs/README.md](README.md) for the current Phase 5 milestone and PR authorization status.
 
 ## 8. Phase 4 completion gate
 
@@ -129,8 +129,8 @@ The root `README.md` links to `docs/PHASE4_PREP.md` and records Phase 3 and Phas
 - [x] Secret/environment boundaries are documented; no privileged Supabase API key enters client/APK artifacts.
 - [x] Branch ruleset blocks deletion and force pushes and requires pull requests and passing checks (owner-confirmed).
 - [x] No deployment, Production migration, Vercel release, or Android signing was performed.
-- [x] Project owner requested Phase 4 close-out; PR #1 merged and CI run #17 verified. Phase 5 PR 3 is the currently authorized milestone.
+- [x] Project owner requested Phase 4 close-out; PR #1 merged and CI run #17 verified. The reference to Phase 5 PR 3 reflects the authorization state at the time of Phase 4 close-out, not current authorization.
 
-**Phase 4 disposition — PASSED (2026-12-22):** Phase 5 PR #1 (GitHub PR #3) and PR #2 (GitHub PR #4) are merged; CI run #24 is green; the active `main` ruleset requires all three checks. Phase 5 PR #3 is the currently authorized household onboarding and invitations milestone. PR 4+ remain unapproved.
+**Phase 4 disposition — PASSED (2026-12-22):** Phase 5 PR #1 (GitHub PR #3) and PR #2 (GitHub PR #4) are merged; CI run #24 is green; the active `main` ruleset requires all three checks. The Phase 5 milestone/authorization wording in this dated disposition is historical; see [docs/README.md](README.md) for current status.
 
-**Phase sequencing:** Phase 3 and Phase 4 remain PASSED. Phase 5 PRs 1 and 2 are merged; PR 3 (household onboarding and invitations) is the currently authorized milestone. PR 4+ remain unapproved. Production, Vercel, remote Supabase, and Android release remain UNTOUCHED.
+**Phase sequencing (historical close-out snapshot):** Phase 3 and Phase 4 remain PASSED. Phase 5 PRs 1 and 2 were merged when this document was closed. Do not use the old PR 3 authorization statement as current guidance; [docs/README.md](README.md) is authoritative for current Phase 5 sequencing. Production, Vercel Production, remote Supabase migrations, and Android release remain outside this Phase 4 close-out scope.
