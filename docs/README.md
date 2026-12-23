@@ -2,17 +2,18 @@
 
 This directory is the canonical source of truth for product, database, security, and validation decisions. When SQL migrations, tests, or application code change, update the relevant document here in the same change.
 
-## Project phase status — 2026-12-22
+## Project phase status — 2026-12-23
 
 - **Phase 3 (Database and Security): PASSED.** Formal project-owner sign-off is recorded in [PHASE3_VALIDATION.md](PHASE3_VALIDATION.md), including the accepted Leaked-Password Protection plan limitation, the seven reviewed authenticated SECURITY DEFINER RPC warnings, and deferred unused-index cleanup.
-- **Phase 4 (Repository and CI): PASSED on 2026-12-22.** PR #3 and PR #4 are merged; CI run #24 is green. The active `main` ruleset requires Documentation and Phase 3 Contract, Disposable RLS Invariants, and Application Lint and Typecheck.
-- **Phase 5 (Application and UI): PRs 1–5 are merged.** PR 5 (Private Personal Allowance) was squash-merged as GitHub PR #8 at `20aaa156c9b3e84e2de5ae6ae172cc19a81277e7`. CI Run #37 passed all three required checks: Documentation and Phase 3 Contract, Application Lint and Typecheck, and Disposable RLS Invariants (T01–T14). PR 5's review is closed.
+- **Phase 4 (Repository and CI): PASSED on 2026-12-22.** The active `main` ruleset requires Documentation and Phase 3 Contract, Disposable RLS Invariants, and Application Lint and Typecheck.
+- **Phase 5 (Application and UI): PRs 1–5 are merged.** PR 5 (Private Personal Allowance) was squash-merged as GitHub PR #8. Documentation reconciliation PR #9 was merged at `92c11f05e02779cf64527ce5264661aa52727103`. **PR 6 (Controlled Financial Operations — Shared Buckets) is open as a draft and is not merged.**
 - **Production / Vercel / Android release:** UNTOUCHED.
 
 ## Phase 5 application milestones
 
 - [PR 4 — Shared buckets (read-only)](PHASE5_PR4_SHARED_BUCKETS.md) — merged as GitHub PR #7; three shared bucket types and active-member shared activity.
-- [PR 5 — Private Personal Allowance](PHASE5_PR5_PRIVATE_ALLOWANCE.md) — squash-merged as GitHub PR #8; owner-only balance and private ledger-entry screen. CI Run #37 passed all three required checks.
+- [PR 5 — Private Personal Allowance](PHASE5_PR5_PRIVATE_ALLOWANCE.md) — squash-merged as GitHub PR #8; owner-only balance and private ledger-entry screen.
+- [PR 6 — Controlled shared-bucket allocations](PHASE5_PR6_SHARED_OPERATIONS.md) — draft only; positive owner-authorized allocations through the existing ledger RPC, shared ledger history, and privacy regression guards.
 
 - [PR 2 — Browser authentication foundation](PHASE5_PR2_AUTH.md).
 - [PR 3 — Household onboarding and invitations](PHASE5_PR3_HOUSEHOLD.md) — approved RPC-based lifecycle, RLS-protected membership display, and invitation acceptance.
@@ -44,4 +45,4 @@ This directory is the canonical source of truth for product, database, security,
 4. Record database/security changes in [PHASE3_VALIDATION.md](PHASE3_VALIDATION.md).
 5. Never describe a control as validated until its test has actually run successfully against the target PostgreSQL/Supabase version.
 
-Phase 3 and Phase 4 remain PASSED. PR 3 does not authorize a Production rollout; any Production deployment or migration requires separate explicit approval.
+Phase 3 and Phase 4 remain PASSED. PR 6 does not authorize a Production rollout; any Production deployment or migration requires separate explicit approval.
