@@ -124,3 +124,28 @@ These are not application PASS results. No new viewport measurement against the 
 **Audit gate:** Phase 3 is formally recorded as PASSED in `docs/PHASE3_VALIDATION.md` (project-owner sign-off dated 2026-12-21). The separate Phase 3 RLS/auth audit sign-off required before marking this PR ready is not evidenced as complete by the current records and remains an independent gate.
 
 PR #11 remains open as a draft. No Capacitor/native or i18n changes were made. `main` and Production remain untouched.
+
+
+## Re-run after user granted scoped Preview access — 2026-12-23
+
+**Target deployment:** `dpl_9poVUXyfeMJfitfLgJjBk3gNxTNc`, URL `https://shared-jar-qc3r0ykgn-yibeltalsupernova.vercel.app`, READY, branch `phase5/mobile-capacitor-ui-polish`, commit `604b78f5b261616f2d60f6d2f927c84b16646bfd`.
+
+**Browser result:** BLOCKED before app load. Fresh Playwright Chromium navigation was redirected to `https://vercel.com/login?next=/sso-api...`; final page title was `Login – Vercel`, HTTP status 200. The isolated desktop browser did not inherit the user's Vercel account session or scoped access grant. An authenticated Vercel HTML fetch returned the expected Shared Jar document, but did not provide interactive DOM access.
+
+| Requested check | Attempt result |
+|---|---|
+| 320px layout | BLOCKED — Vercel login page, not app |
+| 360px layout | BLOCKED — Vercel login page, not app |
+| 390px layout | BLOCKED — Vercel login page, not app |
+| 768px layout | BLOCKED — Vercel login page, not app |
+| 1024px layout | BLOCKED — Vercel login page, not app |
+| App skip-to-content / keyboard focus | BLOCKED — app not loaded |
+| App horizontal navigation | BLOCKED — app not loaded |
+| Keyboard-open spacing | BLOCKED — app not loaded |
+| Android safe-area spacing | NOT TESTED — no device/emulator app session |
+
+At each requested viewport, the login page's document width equalled the configured viewport width. These measurements describe only the Vercel login page and are **not** Shared Jar layout passes.
+
+**Access limitation:** user reports granting scoped Preview access to their account, but the isolated browser does not have the user's interactive Vercel login session. I did not create a public/shareable bypass URL, change protection settings, or request credentials. The next viable route is an authorized browser session available to the test browser, or an explicitly provisioned staging/local-dev environment.
+
+**Phase 3 audit gate:** formal Phase 3 PASS remains recorded in `docs/PHASE3_VALIDATION.md`. The separate Phase 3 RLS/auth audit sign-off remains **NOT CONFIRMED / STILL MISSING** in the current evidence set. Keep PR #11 in draft.
