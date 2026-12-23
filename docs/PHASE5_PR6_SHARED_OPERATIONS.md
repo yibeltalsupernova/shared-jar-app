@@ -160,3 +160,30 @@ RPC as a substitute for the browser form test.
 PR #10 remains open as a draft. Do not mark it ready for review or merge it
 until hosted checks and the Phase 3 RLS/auth audit sign-off are complete.
 Production and `main` remain untouched.
+
+
+## Vercel Preview protection inspection — 2026-12-23
+
+Read-only inspection of Vercel project `shared-jar-app` (`prj_G6jNQ8TsAdcDAKosUfV6g3xgYKLP`) returned:
+
+- Vercel Authentication / SSO protection: **enabled**.
+- Protection deployment scope: **`all_except_custom_domains`**.
+- Password protection: **disabled**.
+- Trusted IP protection: **disabled**.
+
+This scope protects Preview deployment URLs with Vercel Authentication; it explains why a browser that does not have an authorized Vercel session is redirected to the Vercel login page. No project protection setting was changed and no bypass was created during this inspection.
+
+**Recommended access path:** keep SSO enabled and authorize only the named Preview tester using the user-scoped Deployment Protection bypass/access grant in Vercel. Do not disable Vercel Authentication project-wide and do not create a permanent public share link. Dashboard location: Project → Settings → Deployment Protection → Vercel Authentication. A short-lived shareable bypass is a secondary option if user-scoped access is unavailable.
+
+### Latest browser-test disposition
+
+No new owner allocation or privacy browser test could be run because this inspection did not provide an authenticated Preview browser session. The existing outcomes above remain unchanged:
+
+- Browser-submitted owner allocation form-to-database: **BLOCKED / NOT RUN**.
+- Owner/member/invitee browser privacy re-check: **NOT RE-VERIFIED**.
+- Earlier hosted owner/member UI observations and authenticated-role PostgreSQL RPC/RLS tests remain historical evidence only; they are not upgraded to a fresh end-to-end browser PASS by this settings inspection.
+- No allocation was submitted and no financial data was changed.
+
+**Audit gate:** Phase 3 is formally recorded as PASSED in `docs/PHASE3_VALIDATION.md` (project-owner sign-off dated 2026-12-21). The separate Phase 3 RLS/auth audit sign-off required before marking this PR ready is not evidenced as complete by the current records and remains an independent gate.
+
+PR #10 remains open as a draft. `main`, Production, and Supabase Production remain untouched.
