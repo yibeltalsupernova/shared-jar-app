@@ -253,3 +253,17 @@ button, input, select, textarea, .nav-link, .text-button, .primary-button, .seco
     transition-duration: .01ms !important;
   }
 }
+
+.skip-link {
+  position: fixed;
+  z-index: 1000;
+  top: calc(8px + var(--app-safe-top));
+  left: 8px;
+  transform: translateY(-160%);
+  padding: 12px 16px;
+  border-radius: 7px;
+  background: #fff;
+  color: #26332d;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 16%);
+}
+.skip-link:focus { transform: translateY(0); }
