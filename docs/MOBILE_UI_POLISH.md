@@ -94,3 +94,33 @@ No Capacitor dependencies or native project setup were added.
 PR #11 remains a draft. It must not be marked ready for review until the
 Phase 3 RLS/auth audit sign-off and the required hosted checks are complete.
 Production and `main` remain untouched.
+
+
+## Vercel Preview protection inspection — 2026-12-23
+
+Read-only inspection of Vercel project `shared-jar-app` (`prj_G6jNQ8TsAdcDAKosUfV6g3xgYKLP`) returned:
+
+- Vercel Authentication / SSO protection: **enabled**.
+- Protection deployment scope: **`all_except_custom_domains`**.
+- Password protection: **disabled**.
+- Trusted IP protection: **disabled**.
+
+This scope protects Preview deployment URLs with Vercel Authentication. It explains why an unauthenticated browser is redirected to the Vercel login page instead of loading the app. No Vercel protection setting was changed and no bypass was created.
+
+**Recommended access path:** keep SSO enabled and authorize only the named Preview tester with the user-scoped Deployment Protection bypass/access grant. Dashboard location: Project → Settings → Deployment Protection → Vercel Authentication. Avoid disabling protection project-wide or creating a permanent public share link. A short-lived shareable bypass is a secondary option if scoped access is unavailable.
+
+### Latest browser-test disposition
+
+No new app-level layout or accessibility test could be run without an authenticated Preview browser session. The existing table above remains the accurate result:
+
+- 320px, 360px, 390px, 768px, and 1024px: **BLOCKED** (browser displayed Vercel login, not the app).
+- App skip-to-content and keyboard focus: **BLOCKED**.
+- Horizontal app navigation: **BLOCKED**.
+- Keyboard-open behavior: **BLOCKED**.
+- Android safe-area behavior: **PARTIAL** (HTML viewport metadata only; no device-level inset verification).
+
+These are not application PASS results. No new viewport measurement against the app was obtained.
+
+**Audit gate:** Phase 3 is formally recorded as PASSED in `docs/PHASE3_VALIDATION.md` (project-owner sign-off dated 2026-12-21). The separate Phase 3 RLS/auth audit sign-off required before marking this PR ready is not evidenced as complete by the current records and remains an independent gate.
+
+PR #11 remains open as a draft. No Capacitor/native or i18n changes were made. `main` and Production remain untouched.
