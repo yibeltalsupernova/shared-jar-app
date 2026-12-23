@@ -11,6 +11,8 @@ TESTS = (ROOT / "supabase/tests/shared_jar_phase3_security_tests.sql").read_text
 SHARED_DATA = (ROOT / "src/lib/sharedBuckets.ts").read_text(encoding="utf-8")
 OPERATIONS = (ROOT / "src/lib/sharedBucketTransactions.ts").read_text(encoding="utf-8")
 SHARED_PAGE = (ROOT / "src/pages/SharedBucketsPage.tsx").read_text(encoding="utf-8")
+AUTH_PROVIDER = (ROOT / "src/auth/AuthProvider.tsx").read_text(encoding="utf-8")
+ROUTING = (ROOT / "vercel.json").read_text(encoding="utf-8")
 
 
 def require(condition: bool, message: str) -> None:
@@ -57,4 +59,14 @@ require("ordinary member cannot mutate shared bucket balance" in TESTS
         and "shared ledger event should be visible in shared activity" in TESTS,
         "existing disposable RLS tests must retain shared-owner authorization and activity assertions")
 
-print("PASS: Personal Allowance privacy and shared-bucket allocation client boundaries")
+# A cached browser token must never be sufficient to unlock or call protected data.
+for token in ("async function verifySession()", "authRequest<AuthUser>('user', undefined, session.access_token)",
+              "const verifiedSession = await verifySession()", "Your session is no longer valid"):
+    require(token in SUPABASE, f"live Supabase Auth session validation missing: {token}")
+require("supabase.verifySession()" in AUTH_PROVIDER and "window.setInterval" in AUTH_PROVIDER
+        and "window.addEventListener('focus'" in AUTH_PROVIDER,
+        "auth provider must verify cached sessions at startup, on focus, and periodically")
+require('"destination": "/"' in ROUTING and '"source": "/(.*)"' in ROUTING,
+        "Vercel SPA routes must rewrite to the Vite application entry point")
+
+print("PASS: Personal Allowance privacy, shared operations, live Auth session validation, and SPA routing contracts")
