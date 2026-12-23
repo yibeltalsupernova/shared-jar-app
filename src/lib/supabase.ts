@@ -1,6 +1,6 @@
 type AuthUser = { id: string; email?: string; [key: string]: unknown };
 export type AuthSession = { access_token: string; refresh_token: string; token_type: string; expires_in: number; expires_at: number; user: AuthUser };
-type AuthResponse = { access_token?: string; refresh_token?: string; expires_in?: number; expires_at?: number; token_type?: string; user?: AuthUser; error?: string; error_description?: string; msg?: string };
+type AuthResponse = { access_token?: string; refresh_token?: string; expires_in?: number; expires_at?: number; token_type?: string; user?: AuthUser; error?: string; error_description?: string; error_code?: string; code?: string; msg?: string };
 const url = import.meta.env.VITE_SUPABASE_URL?.replace(/\/$/, '');
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const storageKey = 'shared-jar.auth.session';
@@ -9,6 +9,9 @@ let currentSession: AuthSession | null = null;
 let refreshTimer: ReturnType<typeof setTimeout> | undefined;
 let refreshInFlight: Promise<AuthSession | null> | null = null;
 let initialized = false;
+class AuthRequestError extends Error {
+  constructor(message: string, readonly status: number, readonly code?: string) { super(message); this.name = 'AuthRequestError'; }
+}
 function configured() { return Boolean(url && anonKey); }
 function emit() { listeners.forEach((listener) => listener(currentSession)); }
 function persist(session: AuthSession | null) {
@@ -21,7 +24,7 @@ function scheduleRefresh() {
   if (refreshTimer) clearTimeout(refreshTimer);
   if (!currentSession) return;
   const delay = Math.max(1000, currentSession.expires_at * 1000 - Date.now() - 60_000);
-  refreshTimer = setTimeout(() => { void refreshSession(); }, Math.min(delay, 2_147_000_000));
+  refreshTimer = setTimeout(() => { void refreshSession().catch(() => { /* transient network failures are retried on focus or next API use */ }); }, Math.min(delay, 2_147_000_000));
 }
 async function authRequest<T>(path: string, body?: Record<string, unknown>, accessToken?: string, method?: 'POST' | 'PUT'): Promise<T> {
   if (!configured()) throw new Error('Authentication is not configured. Add the public Supabase URL and anon/publishable key.');
@@ -31,7 +34,7 @@ async function authRequest<T>(path: string, body?: Record<string, unknown>, acce
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   const data = await response.json().catch(() => ({})) as AuthResponse;
-  if (!response.ok) throw new Error(data.msg || data.error_description || data.error || 'Authentication request failed.');
+  if (!response.ok) throw new AuthRequestError(data.msg || data.error_description || data.error || 'Authentication request failed.', response.status, data.error_code || data.code);
   return data as T;
 }
 type RestError = { message?: string; details?: string; code?: string };
@@ -65,6 +68,8 @@ function normalizeSession(data: AuthResponse): AuthSession {
 /**
  * Refresh an expiring session once even when timer, focus, and API checks race.
  * A stale refresh response must never overwrite a newer sign-in/session.
+ * Only an explicitly rejected refresh token clears the local session; transient
+ * network/server failures preserve it so a temporary outage does not sign users out.
  */
 async function refreshSession(): Promise<AuthSession | null> {
   if (refreshInFlight) return refreshInFlight;
@@ -76,9 +81,12 @@ async function refreshSession(): Promise<AuthSession | null> {
       const next = normalizeSession(data);
       if (currentSession?.refresh_token === session.refresh_token) persist(next);
       return currentSession;
-    } catch {
-      if (currentSession?.refresh_token === session.refresh_token) persist(null);
-      return null;
+    } catch (error) {
+      if (currentSession?.refresh_token === session.refresh_token) {
+        if (error instanceof AuthRequestError && [400, 401, 403].includes(error.status)) persist(null);
+        else throw error;
+      }
+      return currentSession;
     } finally {
       refreshInFlight = null;
     }
@@ -101,7 +109,6 @@ async function verifySession(): Promise<AuthSession | null> {
     if (!user.id || (session.user.id !== 'recovery-session' && user.id !== session.user.id)) {
       throw new Error('The signed-in account could not be verified.');
     }
-    // Do not overwrite a newer session created while this request was in flight.
     if (currentSession?.access_token !== session.access_token) return currentSession;
     const verified = { ...session, user };
     persist(verified);
