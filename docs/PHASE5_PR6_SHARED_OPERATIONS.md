@@ -127,7 +127,6 @@ unchanged.
 - PR #10 remains open as a draft and must not be marked ready or merged
   without separate explicit approval. Production remains untouched.
 
-
 ## Hosted Preview re-check attempt — 2026-12-23
 
 The requested repeat browser test was attempted against the PR #10 Preview.
@@ -161,7 +160,6 @@ PR #10 remains open as a draft. Do not mark it ready for review or merge it
 until hosted checks and the Phase 3 RLS/auth audit sign-off are complete.
 Production and `main` remain untouched.
 
-
 ## Vercel Preview protection inspection — 2026-12-23
 
 Read-only inspection of Vercel project `shared-jar-app` (`prj_G6jNQ8TsAdcDAKosUfV6g3xgYKLP`) returned:
@@ -188,7 +186,6 @@ No new owner allocation or privacy browser test could be run because this inspec
 
 PR #10 remains open as a draft. `main`, Production, and Supabase Production remain untouched.
 
-
 ## Re-run after user granted scoped Preview access — 2026-12-23
 
 **Target deployment:** `dpl_5rohChgmUDq6Cwgj5AsqtKN6J1MJ`, URL `https://shared-jar-rczdud5vw-yibeltalsupernova.vercel.app`, READY, branch `phase5/pr6-shared-bucket-operations`, commit `1f9355965db59979870465118c294cc20857d430`.
@@ -206,3 +203,19 @@ PR #10 remains open as a draft. `main`, Production, and Supabase Production rema
 **Access limitation:** user reports granting scoped Preview access to their account. The isolated Vercel desktop Chromium session still has no corresponding interactive Vercel login cookie. I did not create a shareable bypass URL (which could be used by anyone holding it), alter Vercel protection, or ask for credentials. To proceed with browser testing, the authenticated browser session itself must be made available to the test browser, or the approved staging/local-dev route must be provisioned with the existing test sessions without sharing passwords/tokens.
 
 **Phase 3 audit gate:** formal Phase 3 PASS remains recorded in `docs/PHASE3_VALIDATION.md`. The separate Phase 3 RLS/auth audit sign-off remains **NOT CONFIRMED / STILL MISSING** in the current evidence set. Keep PR #10 in draft.
+
+## Manual browser results supplied — 2026-12-23
+
+**Target deployment:** `dpl_5rohChgmUDq6Cwgj5AsqtKN6J1MJ`.
+
+The user supplied the following checklist, but each result field still contained the literal placeholder `[PASS / FAIL / NOT TESTED — brief note]`. No actual PASS, FAIL, or NOT TESTED selection or explanatory note was provided. Accordingly, these results are recorded as **UNREPORTED — awaiting completed manual observations**, not as passes or failures:
+
+- Owner submits allocation through browser form: **UNREPORTED — placeholder not completed**.
+- Owner sees shared buckets: **UNREPORTED — placeholder not completed**.
+- Invitee sees shared buckets: **UNREPORTED — placeholder not completed**.
+- Personal Allowance privacy in browser: **UNREPORTED — placeholder not completed**.
+- Member allocation denied in browser: **UNREPORTED — placeholder not completed**.
+
+No new browser run or financial action was performed for this documentation entry. Earlier browser and database evidence above remains separately labelled and is not reclassified.
+
+**Audit gate:** keep PR #10 open as a draft until the separate Phase 3 RLS/auth audit sign-off is explicitly recorded. Formal Phase 3 project-owner PASS does not satisfy this separate audit gate. No auth, RLS, database, `main`, Production, Capacitor, or i18n changes are part of this documentation update.
