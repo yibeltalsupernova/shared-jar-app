@@ -151,14 +151,25 @@ At each requested viewport, the login page's document width equalled the configu
 
 **Target deployment:** `dpl_9poVUXyfeMJfitfLgJjBk3gNxTNc`.
 
-The user supplied the following checklist, but each result field still contained the literal placeholder `[PASS / FAIL / NOT TESTED — brief note]`. No actual PASS, FAIL, or NOT TESTED selection or explanatory note was provided. Accordingly, these results are recorded as **UNREPORTED — awaiting completed manual observations**, not as passes or failures:
+No real manual browser outcomes have been supplied yet. Keep these checks explicitly **NOT TESTED** until the user provides actual observations:
 
-- Viewports (320px, 360px, 390px, 768px, 1024px): **UNREPORTED — placeholder not completed**.
-- Skip-to-content and keyboard focus: **UNREPORTED — placeholder not completed**.
-- Horizontal navigation: **UNREPORTED — placeholder not completed**.
-- Keyboard-open spacing: **UNREPORTED — placeholder not completed**.
-- Android safe-area behavior: **UNREPORTED — placeholder not completed**.
+- Viewports (320px, 360px, 390px, 768px, 1024px): **NOT TESTED**.
+- Skip-to-content and keyboard focus: **NOT TESTED**.
+- Horizontal navigation: **NOT TESTED**.
+- Keyboard-open spacing: **NOT TESTED**.
+- Android safe-area behavior: **NOT TESTED**.
 
 No new browser run was performed for this documentation entry. The earlier Vercel SSO-blocked attempt remains separately recorded and is not reclassified.
 
 **Audit gate:** keep PR #11 open as a draft until the separate Phase 3 RLS/auth audit sign-off is explicitly recorded. Formal Phase 3 project-owner PASS does not satisfy this separate audit gate. This documentation update makes no auth, RLS, database, `main`, Production, Capacitor, or i18n changes.
+
+
+## GitHub Actions CI record — 2026-12-23
+
+- **GitHub Actions Run #63 — PASS** (run ID `51398097599`).
+- Workflow: **Repository CI**.
+- Status: **completed**; conclusion: **success**.
+- Verified head commit: `e05aee932f1c039d05f4836a3869a3a1b91dfd50`.
+- This records automated CI only; it does not constitute responsive/accessibility browser verification or the separate Phase 3 RLS/auth audit sign-off.
+
+The manual browser checks listed above remain **NOT TESTED** pending real user-supplied results. PR #11 remains open as a draft. No changes were made to `main`, Production, authentication, RLS, database objects, Capacitor, or i18n.
