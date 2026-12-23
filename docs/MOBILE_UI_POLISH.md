@@ -33,7 +33,6 @@ After a preview is available, verify with the existing PR #10 owner and invitee 
 - Android safe areas: header and bottom content are not obscured by system insets.
 - On PR #10 Preview, confirm owner/member shared-bucket visibility and Personal Allowance privacy remain unchanged; this UI-only branch does not replace PR #10's pending hosted owner-form end-to-end check.
 
-
 ## Hosted Preview verification attempt — 2026-12-23
 
 Preview deployment: `dpl_37NTgomzXNZYpVsuA5QDLB9Mbi3o`  
@@ -95,7 +94,6 @@ PR #11 remains a draft. It must not be marked ready for review until the
 Phase 3 RLS/auth audit sign-off and the required hosted checks are complete.
 Production and `main` remain untouched.
 
-
 ## Vercel Preview protection inspection — 2026-12-23
 
 Read-only inspection of Vercel project `shared-jar-app` (`prj_G6jNQ8TsAdcDAKosUfV6g3xgYKLP`) returned:
@@ -125,7 +123,6 @@ These are not application PASS results. No new viewport measurement against the 
 
 PR #11 remains open as a draft. No Capacitor/native or i18n changes were made. `main` and Production remain untouched.
 
-
 ## Re-run after user granted scoped Preview access — 2026-12-23
 
 **Target deployment:** `dpl_9poVUXyfeMJfitfLgJjBk3gNxTNc`, URL `https://shared-jar-qc3r0ykgn-yibeltalsupernova.vercel.app`, READY, branch `phase5/mobile-capacitor-ui-polish`, commit `604b78f5b261616f2d60f6d2f927c84b16646bfd`.
@@ -149,3 +146,19 @@ At each requested viewport, the login page's document width equalled the configu
 **Access limitation:** user reports granting scoped Preview access to their account, but the isolated browser does not have the user's interactive Vercel login session. I did not create a public/shareable bypass URL, change protection settings, or request credentials. The next viable route is an authorized browser session available to the test browser, or an explicitly provisioned staging/local-dev environment.
 
 **Phase 3 audit gate:** formal Phase 3 PASS remains recorded in `docs/PHASE3_VALIDATION.md`. The separate Phase 3 RLS/auth audit sign-off remains **NOT CONFIRMED / STILL MISSING** in the current evidence set. Keep PR #11 in draft.
+
+## Manual browser results supplied — 2026-12-23
+
+**Target deployment:** `dpl_9poVUXyfeMJfitfLgJjBk3gNxTNc`.
+
+The user supplied the following checklist, but each result field still contained the literal placeholder `[PASS / FAIL / NOT TESTED — brief note]`. No actual PASS, FAIL, or NOT TESTED selection or explanatory note was provided. Accordingly, these results are recorded as **UNREPORTED — awaiting completed manual observations**, not as passes or failures:
+
+- Viewports (320px, 360px, 390px, 768px, 1024px): **UNREPORTED — placeholder not completed**.
+- Skip-to-content and keyboard focus: **UNREPORTED — placeholder not completed**.
+- Horizontal navigation: **UNREPORTED — placeholder not completed**.
+- Keyboard-open spacing: **UNREPORTED — placeholder not completed**.
+- Android safe-area behavior: **UNREPORTED — placeholder not completed**.
+
+No new browser run was performed for this documentation entry. The earlier Vercel SSO-blocked attempt remains separately recorded and is not reclassified.
+
+**Audit gate:** keep PR #11 open as a draft until the separate Phase 3 RLS/auth audit sign-off is explicitly recorded. Formal Phase 3 project-owner PASS does not satisfy this separate audit gate. This documentation update makes no auth, RLS, database, `main`, Production, Capacitor, or i18n changes.
