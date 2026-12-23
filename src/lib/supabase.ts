@@ -7,6 +7,7 @@ const storageKey = 'shared-jar.auth.session';
 const listeners = new Set<(session: AuthSession | null) => void>();
 let currentSession: AuthSession | null = null;
 let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+let refreshInFlight: Promise<AuthSession | null> | null = null;
 let initialized = false;
 function configured() { return Boolean(url && anonKey); }
 function emit() { listeners.forEach((listener) => listener(currentSession)); }
@@ -61,11 +62,40 @@ function normalizeSession(data: AuthResponse): AuthSession {
   if (!data.access_token || !data.refresh_token || !data.user) throw new Error('The authentication response did not include a complete session.');
   return { access_token: data.access_token, refresh_token: data.refresh_token, token_type: data.token_type || 'bearer', expires_in: data.expires_in || 3600, expires_at: data.expires_at || Math.floor(Date.now() / 1000) + (data.expires_in || 3600), user: data.user };
 }
+/**
+ * Refresh an expiring session once even when timer, focus, and API checks race.
+ * A stale refresh response must never overwrite a newer sign-in/session.
+ */
+async function refreshSession(): Promise<AuthSession | null> {
+  if (refreshInFlight) return refreshInFlight;
+  const session = currentSession;
+  if (!session) return null;
+  refreshInFlight = (async () => {
+    try {
+      const data = await authRequest<AuthResponse>('token?grant_type=refresh_token', { refresh_token: session.refresh_token });
+      const next = normalizeSession(data);
+      if (currentSession?.refresh_token === session.refresh_token) persist(next);
+      return currentSession;
+    } catch {
+      if (currentSession?.refresh_token === session.refresh_token) persist(null);
+      return null;
+    } finally {
+      refreshInFlight = null;
+    }
+  })();
+  return refreshInFlight;
+}
 /** Ask Supabase Auth to validate the access token against the live user record. */
 async function verifySession(): Promise<AuthSession | null> {
   initialize();
-  const session = currentSession;
+  let session = currentSession;
   if (!session?.access_token) return null;
+  // A suspended tab may miss the scheduled refresh. Refresh before /user
+  // validation rather than treating an expired access token as a deleted user.
+  if (session.expires_at * 1000 <= Date.now() + 30_000) {
+    session = await refreshSession();
+    if (!session?.access_token) return null;
+  }
   try {
     const user = await authRequest<AuthUser>('user', undefined, session.access_token);
     if (!user.id || (session.user.id !== 'recovery-session' && user.id !== session.user.id)) {
@@ -80,13 +110,6 @@ async function verifySession(): Promise<AuthSession | null> {
     if (currentSession?.access_token === session.access_token) persist(null);
     return null;
   }
-}
-async function refreshSession(): Promise<AuthSession | null> {
-  if (!currentSession) return null;
-  try {
-    const data = await authRequest<AuthResponse>('token?grant_type=refresh_token', { refresh_token: currentSession.refresh_token });
-    const next = normalizeSession(data); persist(next); return next;
-  } catch { persist(null); return null; }
 }
 function initialize(): AuthSession | null {
   if (initialized) return currentSession;
