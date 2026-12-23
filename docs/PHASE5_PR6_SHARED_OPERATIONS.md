@@ -126,3 +126,37 @@ unchanged.
   PR branch reported READY.
 - PR #10 remains open as a draft and must not be marked ready or merged
   without separate explicit approval. Production remains untouched.
+
+
+## Hosted Preview re-check attempt — 2026-12-23
+
+The requested repeat browser test was attempted against the PR #10 Preview.
+The browser was redirected to the Vercel login screen instead of loading the
+Shared Jar application. The hosted owner allocation form could therefore not
+be submitted, and owner/invitee browser views could not be re-opened in this
+attempt.
+
+- Browser-submitted owner allocation form-to-database: **BLOCKED / NOT RUN**.
+- Owner shared-bucket view and allocation form: **NOT RE-VERIFIED** in this
+  attempt.
+- Invitee/member shared-bucket view and absence of allocation controls:
+  **NOT RE-VERIFIED** in this attempt.
+- Personal Allowance privacy in the two browser sessions: **NOT
+  RE-VERIFIED** in this attempt.
+- No allocation was submitted and no financial data was changed during this
+  attempt.
+
+This does not supersede the historical browser observations and the
+authenticated-role PostgreSQL RPC/RLS evidence recorded above. It does mean
+the requested fresh hosted end-to-end browser confirmation remains pending.
+The prior database-side owner allocation is not a substitute for a
+browser-submitted form test.
+
+The Vercel Preview access/login gate is the current blocker. Obtain an
+authorized browser session to the protected Preview, then repeat the owner
+form submission and owner/member privacy checks. Do not use a direct database
+RPC as a substitute for the browser form test.
+
+PR #10 remains open as a draft. Do not mark it ready for review or merge it
+until hosted checks and the Phase 3 RLS/auth audit sign-off are complete.
+Production and `main` remain untouched.
