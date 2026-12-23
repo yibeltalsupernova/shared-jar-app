@@ -12,6 +12,7 @@ SHARED_DATA = (ROOT / "src/lib/sharedBuckets.ts").read_text(encoding="utf-8")
 OPERATIONS = (ROOT / "src/lib/sharedBucketTransactions.ts").read_text(encoding="utf-8")
 SHARED_PAGE = (ROOT / "src/pages/SharedBucketsPage.tsx").read_text(encoding="utf-8")
 AUTH_PROVIDER = (ROOT / "src/auth/AuthProvider.tsx").read_text(encoding="utf-8")
+AUTH_PAGES = (ROOT / "src/pages/AuthPages.tsx").read_text(encoding="utf-8")
 ROUTING = (ROOT / "vercel.json").read_text(encoding="utf-8")
 
 
@@ -59,17 +60,27 @@ require("ordinary member cannot mutate shared bucket balance" in TESTS
         and "shared ledger event should be visible in shared activity" in TESTS,
         "existing disposable RLS tests must retain shared-owner authorization and activity assertions")
 
-# A cached browser token must never be sufficient to unlock or call protected data.
+# A cached token is not sufficient to unlock or call protected data. Refresh
+# expired sessions, serialize concurrent refreshes, and retain a session during
+# transient outages while rejecting a definitively invalid refresh token.
 for token in ("async function verifySession()", "authRequest<AuthUser>('user', undefined, session.access_token)",
               "const verifiedSession = await verifySession()", "Your session is no longer valid",
               "let refreshInFlight: Promise<AuthSession | null> | null = null",
               "session.expires_at * 1000 <= Date.now() + 30_000",
-              "session = await refreshSession()"):
+              "session = await refreshSession()", "class AuthRequestError",
+              "else throw error", "error.status)) persist(null)"):
     require(token in SUPABASE, f"live Auth session lifecycle guard missing: {token}")
 require("supabase.verifySession()" in AUTH_PROVIDER and "window.setInterval" in AUTH_PROVIDER
-        and "window.addEventListener('focus'" in AUTH_PROVIDER,
-        "auth provider must verify cached sessions at startup, on focus, and periodically")
+        and "window.addEventListener('focus'" in AUTH_PROVIDER
+        and "setSession(supabase.getSession())" in AUTH_PROVIDER,
+        "auth provider must validate on startup/focus/interval and preserve cached session during transient Auth outages")
+# Registration must explain mail-send throttling and avoid repeat submits after
+# a confirmation request has already been accepted.
+for token in ("Email confirmations are temporarily being sent too frequently",
+              "Repeated attempts will not speed this up", "confirmationPending",
+              "You do not need to register again"):
+    require(token in AUTH_PAGES, f"registration rate-limit/confirmation UX missing: {token}")
 require('"destination": "/"' in ROUTING and '"source": "/(.*)"' in ROUTING,
         "Vercel SPA routes must rewrite to the Vite application entry point")
 
-print("PASS: Personal Allowance privacy, shared operations, resilient live Auth session validation, and SPA routing contracts")
+print("PASS: Personal Allowance privacy, shared operations, resilient Auth lifecycle, registration rate-limit UX, and SPA routing contracts")
