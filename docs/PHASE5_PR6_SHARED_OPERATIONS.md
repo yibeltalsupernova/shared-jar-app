@@ -230,3 +230,22 @@ No new browser run or financial action was performed for this documentation entr
 - This records automated CI only; it does not constitute hosted browser verification or the separate Phase 3 RLS/auth audit sign-off.
 
 The manual browser checks listed above remain **NOT TESTED** pending real user-supplied results. PR #10 remains open as a draft. No changes were made to `main`, Production, authentication, RLS, database objects, Capacitor, or i18n.
+
+
+## Separate Phase 3 RLS/auth audit sign-off — PENDING
+
+The independent audit sign-off template is committed at
+[`docs/PHASE3_RLS_AUTH_AUDIT.md`](./PHASE3_RLS_AUTH_AUDIT.md).
+
+**Current state: PENDING / UNSIGNED — NOT APPROVED.** The reviewer has not
+yet completed the reviewed commit SHA, evidence, findings disposition,
+reviewer identity/date, APPROVED/BLOCKED decision, or signature. The template
+must be completed against the exact commit reviewed. The Phase 3
+project-owner validation PASS and successful CI runs do not substitute for
+this separate audit approval.
+
+Keep PR #10 and PR #11 open as drafts until the required gates and explicit
+user approval are satisfied. Manual browser checks above remain **NOT TESTED**
+until actual user-supplied results are recorded. No auth, RLS, database,
+`main`, Production, Capacitor, or i18n changes are included in this
+documentation-only update.
