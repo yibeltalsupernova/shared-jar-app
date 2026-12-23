@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static guardrails for the private Personal Allowance client boundary."""
+"""Static guardrails for private allowance and shared financial-operation boundaries."""
 from pathlib import Path
 import sys
 
@@ -8,11 +8,16 @@ DATA = (ROOT / "src/lib/personalAllowance.ts").read_text(encoding="utf-8")
 PAGE = (ROOT / "src/pages/AllowanceBoundaryPage.tsx").read_text(encoding="utf-8")
 SUPABASE = (ROOT / "src/lib/supabase.ts").read_text(encoding="utf-8")
 TESTS = (ROOT / "supabase/tests/shared_jar_phase3_security_tests.sql").read_text(encoding="utf-8")
+SHARED_DATA = (ROOT / "src/lib/sharedBuckets.ts").read_text(encoding="utf-8")
+OPERATIONS = (ROOT / "src/lib/sharedBucketTransactions.ts").read_text(encoding="utf-8")
+SHARED_PAGE = (ROOT / "src/pages/SharedBucketsPage.tsx").read_text(encoding="utf-8")
+
 
 def require(condition: bool, message: str) -> None:
     if not condition:
         print(f"FAIL: {message}", file=sys.stderr)
         raise SystemExit(1)
+
 
 for token in ("owner_user_id: `eq.${userId}`", "bucket_type: 'eq.personal_allowance'",
               "is_private: 'eq.true'", "'buckets'", "'bucket_transactions'",
@@ -31,4 +36,25 @@ require("other household member cannot read private ledger" in TESTS
         and "other member cannot write to member A Personal Allowance" in TESTS
         and "Personal Allowance ledger must not create shared activity" in TESTS,
         "owner-only RLS and no-shared-activity regression assertions are required")
-print("PASS: Personal Allowance client scope, owner filters, ledger RPC, and privacy regression guards")
+
+# PR 6 shared operations must select only public shared buckets and use the
+# existing owner-authorized ledger RPC. Never add private allowance reads here.
+for token in ("owner_user_id: 'is.null'", "is_private: 'eq.false'"):
+    require(token in SHARED_DATA, f"shared bucket read filter missing: {token}")
+for token in ("bucket.owner_user_id !== null", "bucket.is_private !== false",
+              "SHARED_TYPES.includes(bucket.bucket_type)", "'post_bucket_transaction'",
+              "p_transaction_type: 'allocation'", "p_amount: amount"):
+    require(token in OPERATIONS, f"shared allocation guard missing: {token}")
+require("getSharedBucketTransactions" in SHARED_PAGE
+        and "allocateToSharedBucket" in SHARED_PAGE
+        and "item.membership.role === 'owner'" in SHARED_PAGE,
+        "shared bucket screen must show ledger and gate allocation UI to household owners")
+require("personalAllowance" not in OPERATIONS and "personal_allowance" not in OPERATIONS,
+        "shared operations module must not reference Personal Allowance")
+require("shared_activity_events" not in OPERATIONS,
+        "shared operation module must not directly write shared activity")
+require("only owner can mutate shared bucket balance" in TESTS
+        and "shared ledger event should be visible in shared activity" in TESTS,
+        "existing disposable RLS tests must retain shared-owner authorization and activity assertions")
+
+print("PASS: Personal Allowance privacy and shared-bucket allocation client boundaries")
