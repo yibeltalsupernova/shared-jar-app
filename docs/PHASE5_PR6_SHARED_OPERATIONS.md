@@ -208,14 +208,25 @@ PR #10 remains open as a draft. `main`, Production, and Supabase Production rema
 
 **Target deployment:** `dpl_5rohChgmUDq6Cwgj5AsqtKN6J1MJ`.
 
-The user supplied the following checklist, but each result field still contained the literal placeholder `[PASS / FAIL / NOT TESTED — brief note]`. No actual PASS, FAIL, or NOT TESTED selection or explanatory note was provided. Accordingly, these results are recorded as **UNREPORTED — awaiting completed manual observations**, not as passes or failures:
+No real manual browser outcomes have been supplied yet. Keep these checks explicitly **NOT TESTED** until the user provides actual observations:
 
-- Owner submits allocation through browser form: **UNREPORTED — placeholder not completed**.
-- Owner sees shared buckets: **UNREPORTED — placeholder not completed**.
-- Invitee sees shared buckets: **UNREPORTED — placeholder not completed**.
-- Personal Allowance privacy in browser: **UNREPORTED — placeholder not completed**.
-- Member allocation denied in browser: **UNREPORTED — placeholder not completed**.
+- Owner submits allocation through browser form: **NOT TESTED**.
+- Owner sees shared buckets: **NOT TESTED**.
+- Invitee sees shared buckets: **NOT TESTED**.
+- Personal Allowance privacy in browser: **NOT TESTED**.
+- Member allocation denied in browser: **NOT TESTED**.
 
 No new browser run or financial action was performed for this documentation entry. Earlier browser and database evidence above remains separately labelled and is not reclassified.
 
 **Audit gate:** keep PR #10 open as a draft until the separate Phase 3 RLS/auth audit sign-off is explicitly recorded. Formal Phase 3 project-owner PASS does not satisfy this separate audit gate. No auth, RLS, database, `main`, Production, Capacitor, or i18n changes are part of this documentation update.
+
+
+## GitHub Actions CI record — 2026-12-23
+
+- **GitHub Actions Run #62 — PASS** (run ID `51398090737`).
+- Workflow: **Repository CI**.
+- Status: **completed**; conclusion: **success**.
+- Verified head commit: `3ddc4850b6af8d5e6a41a9c87e52a47cb0252df0`.
+- This records automated CI only; it does not constitute hosted browser verification or the separate Phase 3 RLS/auth audit sign-off.
+
+The manual browser checks listed above remain **NOT TESTED** pending real user-supplied results. PR #10 remains open as a draft. No changes were made to `main`, Production, authentication, RLS, database objects, Capacitor, or i18n.
