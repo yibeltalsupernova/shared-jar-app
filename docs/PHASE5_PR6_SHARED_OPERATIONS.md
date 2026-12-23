@@ -48,55 +48,81 @@
 - This is an application-layer rejection. Supabase access tokens are JWTs and deletion does not guarantee immediate rejection of a previously issued JWT by direct PostgREST/RLS calls until expiry. Strict database-level immediate revocation requires a database-side session validity check (for example, validating the JWT `session_id` against `auth.sessions` in authorization policies/functions). Phase 3 is frozen for this PR, so no Phase 3 policies, migrations, triggers, schema, or reviewed RPC definitions are changed. That stronger database control must be separately authorized as a Phase 3 security change if required.
 - Validation must include: confirmation link to the deployed Preview `/app` route loads the application; an active account passes Auth validation; deleting that account in Supabase causes the next focus/periodic/API validation to clear the browser session and block protected routes; an expired session refreshes successfully; concurrent refresh triggers do not invalidate the new session; a temporary Auth/network failure does not erase a still-present cached session; and existing Phase 3 disposable RLS invariants remain unchanged.
 
-## Hosted Preview verification — 2026-12-23
+## Hosted Preview and database verification — 2026-12-23
 
-The following checks were completed against the PR #10 Preview deployment
-(`00162fa51495a8fc9fb2277bf61476a74de338a8`) using the existing validation
-household and test accounts. No owner allocation was submitted.
+### Earlier hosted Preview browser checks
 
-### Browser checks
+The owner and member views were inspected on the PR #10 Preview using the
+existing validation household and test accounts:
 
-- **Owner view — PASS:** `nowner@test.local` signed in and opened
-  `/app/buckets`. The Preview displayed the existing Phase 3 Live Validation
-  household, all three shared buckets, their balances and recent history, and
-  the Amount, optional Note, and Record allocation controls for each bucket.
-- **Member view — PASS:** `invitee@test.local` signed in and opened
-  `/app/buckets`. The Preview displayed the same three shared buckets,
-  balances, recent ledger history, and shared activity, but no allocation
-  form, amount input, note input, or Record allocation button.
-- The member's read-only view retained the shared Personal Allowance boundary
-  notice. No Personal Allowance information was displayed.
-- An initial empty-household screen was resolved by signing out and signing
-  back in as the owner; the existing household and membership then loaded.
-  No household was created and no membership was changed.
+- **Owner view — PASS:** `nowner@test.local` opened `/app/buckets`.
+  The page displayed all three shared buckets, balances, recent history, and
+  the owner-only Amount, optional Note, and Record allocation controls.
+- **Member view — PASS:** `invitee@test.local` opened `/app/buckets`.
+  The same three shared buckets, balances, recent ledger history, and shared
+  activity were visible, but the allocation form and submit control were
+  absent.
+- The member view did not display Personal Allowance balances or entries.
+- An initial empty-household view was resolved by signing out and signing
+  back in as the owner. No household was created and no membership changed.
 
-### Database authorization probe — PASS
+### Live PostgreSQL authenticated-role owner allocation — PASS
 
-A non-mutating authorization probe was run against the existing
-`post_bucket_transaction(uuid,uuid,numeric,text,text)` RPC using PostgreSQL's
-`authenticated` role and the existing `invitee@test.local` user ID, targeting
-the existing Fixed Obligations shared bucket with a nominal positive
-allocation. The RPC rejected the member with:
+On 2026-12-23, the existing `post_bucket_transaction(uuid,uuid,numeric,text,text)`
+RPC was called against the hosted validation database in a PostgreSQL session
+using `SET LOCAL ROLE authenticated` and the existing owner identity
+(`nowner@test.local`). This was a committed database-side RPC test, not a
+browser-submitted form test.
 
-`Not authorized to mutate this bucket`
+- Household: `Phase 3 Live Validation`
+- Bucket: Fixed Obligations
+- Allocation: `+$1.00`
+- Balance before: `$101.00`
+- Balance after: `$102.00`
+- Transaction type: `allocation`
+- Persisted ledger transaction ID:
+  `9224c58d-cba4-434f-931b-7f22d884368c`
+- The existing database trigger created one matching shared activity event.
+- Safety Reserve and Future Goals were not changed.
 
-The probe ran inside a transaction that was rolled back. A follow-up read
-confirmed the Fixed Obligations balance remained `101.00`, its transaction
-count remained `2`, and no probe memo row existed. No ledger entry, balance
-change, or shared activity event was persisted.
+The allocation was committed and persisted; it was not rolled back. The test
+used the existing RPC and existing database authorization. No schema,
+migration, policy, trigger, or RPC definition was changed.
 
-This is a database-role/RPC authorization test, not a browser-issued raw HTTP
-request to PostgREST. It directly exercises the database authorization
-boundary under the member identity. The ordinary member cannot gain write
-authority by bypassing the owner-only UI.
+### Live PostgreSQL authenticated-role privacy checks — PASS
+
+Read checks were run in PostgreSQL sessions using the `authenticated` role
+with the existing owner and member identities:
+
+- Both owner and member could read all three shared buckets:
+  Fixed Obligations, Safety Reserve, and Future Goals.
+- The owner could read only the owner's own Personal Allowance bucket and
+  entries.
+- The member could read zero Personal Allowance buckets and zero
+  Personal Allowance entries belonging to the owner.
+- The shared allocation changed only the Fixed Obligations shared bucket.
+  Personal Allowance balances and entries were not changed by this test.
+
+These were database-role/RLS checks using the two test identities, not
+browser-issued raw HTTP requests to PostgREST. The earlier member mutation
+probe also remains valid: the member's attempted positive allocation was
+rejected by the same RPC with `Not authorized to mutate this bucket`; that
+probe was rolled back and left the balance, ledger count, and activity
+unchanged.
 
 ### Remaining pre-merge validation
 
-- The owner-side successful allocation flow has **not** been exercised in the
-  hosted Preview; no test allocation was submitted.
-- Personal Allowance privacy checks remain governed by the existing Phase 3
-  and PR #5 validation evidence; this session did not attempt to inspect or
-  alter private entries.
-- Required PR CI checks must be confirmed on the updated commit.
-- PR #10 remains a draft and must not be merged without separate review and
-  explicit approval. Production remains untouched.
+- **Pending — hosted Preview browser end-to-end owner submission:** the owner
+  form was confirmed visible, and the database-side owner RPC allocation
+  passed, but an owner has not yet submitted the allocation through the
+  actual browser form in the hosted Preview. Do not describe the browser
+  form-to-database flow as end-to-end verified until that check is completed.
+- The member browser view was verified read-only. The database-side member
+  denial and owner/member privacy checks passed as described above.
+- GitHub Actions Run #52 for commit
+  `aed507bfaabdb5dc4c00621b687ab0b7d646f498` passed all three required checks:
+  Documentation and Phase 3 Contract, Application Lint and Typecheck, and
+  Disposable RLS Invariants (T01–T14). The Vercel Preview deployment for the
+  PR branch reported READY.
+- PR #10 remains open as a draft and must not be marked ready or merged
+  without separate explicit approval. Production remains untouched.
