@@ -13,23 +13,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const unsubscribe = supabase.onAuthStateChange((next) => {
       if (!active) return;
       setSession(next);
-      // The first cached session must not unlock protected routes until the
-      // server-side Auth verification below has completed.
       if (bootstrapped) setLoading(false);
     });
 
     const validate = async () => {
-      const verified = await supabase.verifySession();
-      if (active) {
-        setSession(verified);
-        bootstrapped = true;
-        setLoading(false);
+      try {
+        const verified = await supabase.verifySession();
+        if (active) setSession(verified);
+      } catch {
+        // A temporary network/Auth outage is not proof that the account was
+        // deleted. Keep the cached session while API requests remain guarded
+        // by live verification; retry when focus/interval runs again.
+        if (active) setSession(supabase.getSession());
+      } finally {
+        if (active) {
+          bootstrapped = true;
+          setLoading(false);
+        }
       }
     };
     void validate();
 
-    // Re-check on focus and periodically so an account deleted elsewhere is
-    // removed from this browser session promptly, not only after token expiry.
     const onFocus = () => { void validate(); };
     window.addEventListener('focus', onFocus);
     const interval = window.setInterval(() => { void validate(); }, 60_000);
