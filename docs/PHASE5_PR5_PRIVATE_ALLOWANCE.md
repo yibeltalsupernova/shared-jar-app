@@ -1,8 +1,10 @@
 # Phase 5 PR 5 — Private Personal Allowance
 
-**Status:** Open for review; not merged and not production-validated.  
-**Base:** `main` at `38b36849979457a84e880fb5494f4a69ebd13029`.  
-**Scope:** Owner-only Personal Allowance display and private ledger-entry screen. No Phase 3 migration or approved SECURITY DEFINER RPC definition is changed.
+**Status:** MERGED — GitHub PR #8 was squash-merged into `main` on 2026-12-22.  
+**Merge commit / resulting `main` HEAD at reconciliation baseline:** `20aaa156c9b3e84e2de5ae6ae172cc19a81277e7`.  
+**PR head:** `5e082245d3fbad529b326ff5258cb023103a158e`.  
+**CI evidence:** Run #37 passed all three required checks: Documentation and Phase 3 Contract, Application Lint and Typecheck, and Disposable RLS Invariants (T01–T14).  
+**Scope:** Owner-only Personal Allowance display and private ledger-entry screen. No Phase 3 migration or approved SECURITY DEFINER RPC definition was changed.
 
 ## Included
 
@@ -26,5 +28,5 @@
 - All five Phase 3 migrations and seven reviewed authenticated SECURITY DEFINER RPC definitions remain unchanged.
 - Phase 3 and Phase 4 remain PASSED; this PR does not reopen either phase.
 - No Production Supabase, Vercel deployment/configuration, or Android/Capacitor release workflow is accessed or changed.
-- CI must pass Documentation and Phase 3 Contract, Application Lint and Typecheck, and Disposable RLS Invariants before merge approval.
+- CI passed Documentation and Phase 3 Contract, Application Lint and Typecheck, and Disposable RLS Invariants (T01–T14) in Run #37.
 - Hosted browser verification against two active household accounts remains a separate validation requirement; CI evidence does not substitute for it.
