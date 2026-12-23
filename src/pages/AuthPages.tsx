@@ -12,7 +12,7 @@ function friendlyRegistrationError(error: unknown) {
   const raw = error instanceof Error ? error.message : '';
   const normalized = raw.toLowerCase();
   if (normalized.includes('over_email_send_rate_limit') || normalized.includes('email rate limit') || normalized.includes('too many requests') || normalized.includes('429')) {
-    return 'Email confirmations are temporarily being sent too frequently. Please wait before trying again. Check your inbox and spam folder for an earlier confirmation email; repeated attempts will not speed this up.';
+    return 'Email confirmations are temporarily being sent too frequently. Please wait before trying again. Check your inbox and spam folder for an earlier confirmation email. Repeated attempts will not speed this up.';
   }
   if (normalized.includes('already registered') || normalized.includes('user already exists')) {
     return 'An account may already exist for this email. Try signing in or use “Forgot password?” if you need to reset its password.';
