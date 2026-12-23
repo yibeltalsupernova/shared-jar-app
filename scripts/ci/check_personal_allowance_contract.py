@@ -61,12 +61,15 @@ require("ordinary member cannot mutate shared bucket balance" in TESTS
 
 # A cached browser token must never be sufficient to unlock or call protected data.
 for token in ("async function verifySession()", "authRequest<AuthUser>('user', undefined, session.access_token)",
-              "const verifiedSession = await verifySession()", "Your session is no longer valid"):
-    require(token in SUPABASE, f"live Supabase Auth session validation missing: {token}")
+              "const verifiedSession = await verifySession()", "Your session is no longer valid",
+              "let refreshInFlight: Promise<AuthSession | null> | null = null",
+              "session.expires_at * 1000 <= Date.now() + 30_000",
+              "session = await refreshSession()"):
+    require(token in SUPABASE, f"live Auth session lifecycle guard missing: {token}")
 require("supabase.verifySession()" in AUTH_PROVIDER and "window.setInterval" in AUTH_PROVIDER
         and "window.addEventListener('focus'" in AUTH_PROVIDER,
         "auth provider must verify cached sessions at startup, on focus, and periodically")
 require('"destination": "/"' in ROUTING and '"source": "/(.*)"' in ROUTING,
         "Vercel SPA routes must rewrite to the Vite application entry point")
 
-print("PASS: Personal Allowance privacy, shared operations, live Auth session validation, and SPA routing contracts")
+print("PASS: Personal Allowance privacy, shared operations, resilient live Auth session validation, and SPA routing contracts")
