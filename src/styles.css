@@ -141,3 +141,18 @@ a { color: inherit; text-decoration: none; }
   .allowance-entry-form h3, .allowance-entry-form button { grid-column: auto; }
   .allowance-heading { flex-direction: column; }
 }
+
+
+/* Phase 5 PR 6 — controlled shared bucket allocations */
+.shared-allocation-form { display: grid; gap: 10px; margin-top: 18px; padding-top: 15px; border-top: 1px solid #e7ebe7; }
+.shared-allocation-form h4, .shared-bucket-history h4 { margin: 0; color: #35443a; font-size: 12px; font-weight: 650; }
+.shared-allocation-form label { display: grid; gap: 6px; color: #45534a; font-size: 11px; font-weight: 600; }
+.shared-allocation-form input { width: 100%; min-height: 39px; padding: 8px 10px; border: 1px solid #dce3dd; border-radius: 7px; background: #fff; color: #26332d; font: inherit; font-size: 12px; }
+.shared-allocation-form input:focus { outline: 2px solid #a9c0ad; outline-offset: 1px; }
+.shared-allocation-form button { justify-self: start; min-height: 38px; padding: 8px 12px; }
+.shared-bucket-history { margin-top: 17px; padding-top: 13px; border-top: 1px solid #edf0ed; }
+.shared-bucket-history ol { list-style: none; margin: 8px 0 0; padding: 0; }
+.shared-bucket-history li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; padding: 9px 0; border-top: 1px solid #f0f2f0; }
+.shared-bucket-history li span { color: #45534a; font-size: 11px; overflow-wrap: anywhere; }
+.shared-bucket-history li strong { color: #35443a; font-size: 11px; white-space: nowrap; }
+.shared-bucket-history li time { grid-column: 1 / -1; color: #87928b; font-size: 10px; }
