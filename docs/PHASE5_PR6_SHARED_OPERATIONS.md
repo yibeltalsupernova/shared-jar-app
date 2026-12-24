@@ -355,3 +355,15 @@ documentation-only update.
 - **Direct-by-ID privacy test: INCOMPLETE / NOT YET EXECUTED.**
 - **Independent Phase 3 RLS/auth audit: PENDING / UNSIGNED — NOT APPROVED.**
 - PR #10 and PR #11 remain open drafts. No merge, Production rollout, schema/auth/RLS change, Capacitor setup, or i18n work is authorized by this CI result.
+
+
+## Follow-up documentation-commit CI verification — 2026-12-24
+
+- **Repository CI Run #71** (run ID `51591440509`) completed with conclusion **SUCCESS** on the exact documentation commit `b2b1f5f118ed0ad2b0ebee2d854c6910ecab4cc9`.
+- All three required jobs passed: **Documentation and Phase 3 Contract**, **Application Lint and Typecheck**, and **Disposable RLS Invariants** (isolated T01–T14 suite).
+- Run details: https://github.com/yibeltalsupernova/shared-jar-app/actions/runs/51591440509
+- The lint and typecheck steps passed; the workflow's informational step `Report application checks not yet applicable` was skipped as designed.
+- This confirms automated checks for this documentation commit only. It does **not** complete the direct-by-ID Personal Allowance privacy test, the independent Phase 3 RLS/auth audit, or outstanding PR #11 device/UI checks.
+- **Direct-by-ID privacy test: INCOMPLETE / NOT YET EXECUTED.**
+- **Independent Phase 3 RLS/auth audit: PENDING / UNSIGNED — NOT APPROVED.**
+- PR #10 and PR #11 remain open drafts. No merge, Production rollout, schema/auth/RLS change, Capacitor setup, or i18n work is authorized by this CI result.
