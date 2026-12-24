@@ -319,13 +319,17 @@ documentation-only update.
 
 ## Validation status update — 2026-12-24
 
-- **Latest PR #10 GitHub Actions CI:** Run **#66** (run ID
-  `51400501886`) completed with conclusion **SUCCESS** on head commit
-  `b50a48aa38f016e06b0e201d832fafabda5913ea`. The three jobs passed:
+- **PR #10 feature-code CI:** Run **#66** (run ID `51400501886`)
+  completed with conclusion **SUCCESS** on the feature-code head commit
+  `b50a48aa38f016e06b0e201d832fafabda5913ea`. All three jobs passed:
   Documentation and Phase 3 Contract; Disposable RLS Invariants (isolated
-  T01–T14 suite); and Application Lint and Typecheck. This is automated CI
-  evidence only, not a substitute for the outstanding direct-by-ID privacy
-  test, hosted assistant browser access, or independent security audit.
+  T01–T14 suite); and Application Lint and Typecheck.
+- **Documentation-update CI:** Run **#67** (run ID `51589914216`) was
+  created for documentation commit `975764166e6a46c23b6ac2f77bf6c2dda20e0448`
+  and was **QUEUED** when checked. Its result is not yet a pass. Automated CI
+  evidence, including Run #66, does not substitute for the outstanding
+  direct-by-ID privacy test, hosted assistant browser access, or independent
+  security audit.
 - **Independent Phase 3 RLS/auth audit:** PENDING / UNSIGNED — NOT APPROVED.
 - **Direct-by-ID privacy test:** INCOMPLETE / NOT YET EXECUTED.
 - **PR #11 manual UI verification:** UNVERIFIED (responsive layouts,
