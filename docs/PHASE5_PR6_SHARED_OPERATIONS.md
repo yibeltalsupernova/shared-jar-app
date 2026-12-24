@@ -204,22 +204,88 @@ PR #10 remains open as a draft. `main`, Production, and Supabase Production rema
 
 **Phase 3 audit gate:** formal Phase 3 PASS remains recorded in `docs/PHASE3_VALIDATION.md`. The separate Phase 3 RLS/auth audit sign-off remains **NOT CONFIRMED / STILL MISSING** in the current evidence set. Keep PR #10 in draft.
 
-## Manual browser results supplied — 2026-12-23
+## Manual browser results supplied — 2026-12-24
 
-**Target deployment:** `dpl_5rohChgmUDq6Cwgj5AsqtKN6J1MJ`.
+**Target Preview:** PR #10 protected Preview deployment
+`dpl_5rohChgmUDq6Cwgj5AsqtKN6J1MJ`.
 
-No real manual browser outcomes have been supplied yet. Keep these checks explicitly **NOT TESTED** until the user provides actual observations:
+The following are user-observed manual browser outcomes supplied on
+2026-12-24. They are recorded as observations, not as an independent
+automated browser run.
 
-- Owner submits allocation through browser form: **NOT TESTED**.
-- Owner sees shared buckets: **NOT TESTED**.
-- Invitee sees shared buckets: **NOT TESTED**.
-- Personal Allowance privacy in browser: **NOT TESTED**.
-- Member allocation denied in browser: **NOT TESTED**.
+### Owner workflow observations — 2026-12-24
 
-No new browser run or financial action was performed for this documentation entry. Earlier browser and database evidence above remains separately labelled and is not reclassified.
+- **Shared bucket visibility — OBSERVED:** the owner account
+  `nowner@test.local` opened the shared buckets page and saw the three
+  household-shared buckets: Fixed Obligations, Safety Reserve, and Future
+  Goals.
+- **Owner-only allocation controls — OBSERVED:** the owner page displayed
+  the allocation form and its amount/note/submit controls.
+- **Positive allocation through the browser form — OBSERVED:** the owner
+  submitted a positive **$1.00** allocation to Fixed Obligations. The
+  displayed balance changed from **$102.00 to $103.00**, and the matching
+  shared activity entry was visible. The supplied note was
+  `PR #10 browser allocation validation`.
+- This was a real financial test transaction and is recorded as already
+  completed; no additional transaction is authorized or implied by this
+  documentation update.
 
-**Audit gate:** keep PR #10 open as a draft until the separate Phase 3 RLS/auth audit sign-off is explicitly recorded. Formal Phase 3 project-owner PASS does not satisfy this separate audit gate. No auth, RLS, database, `main`, Production, Capacitor, or i18n changes are part of this documentation update.
+### Invitee/member workflow observations — 2026-12-24
 
+- **Shared bucket visibility — OBSERVED:** the invitee account
+  `invitee@test.local` saw the same three shared buckets, including the
+  updated Fixed Obligations balance of **$103.00**.
+- **No allocation ability — OBSERVED:** the invitee page did not show the
+  owner-only allocation form or submit control.
+- **Shared history — OBSERVED:** shared activity, including the owner's
+  allocation event, was visible to the invitee.
+- **Personal Allowance page — OBSERVED:** the invitee's own Personal
+  Allowance page showed **$0.00** and an empty private-entry list.
+- **Observed member-side data boundary — OBSERVED:** the invitee's normal
+  application data request returned only the invitee's own private allowance
+  bucket (`is_private=true`) and no private ledger transaction rows
+  (`bucket_transactions: []`). This is evidence about the invitee's own
+  account view; it is not a direct-by-ID test against another user's private
+  bucket.
+- The member's attempted shared-bucket mutation was not newly attempted in
+  this browser session. Its denial remains covered by the existing isolated
+  T01–T14 regression suite and previously recorded database-side RPC test;
+  do not describe this as a fresh browser denial test.
+
+### Direct-by-ID Personal Allowance privacy test — INCOMPLETE / NOT EXECUTED
+
+The attempted Chrome DevTools “Edit and Resend as fetch” request retained
+the original filter for the invitee's own Personal Allowance rather than
+substituting the owner's private bucket ID. The returned HTTP 200 therefore
+did **not** test access to the owner's private bucket.
+
+- Direct request for another user's private bucket by exact ID:
+  **INCOMPLETE — NOT YET EXECUTED**.
+- Direct request for another user's private entries/ledger by exact ID:
+  **INCOMPLETE — NOT YET EXECUTED**.
+- No pass or fail conclusion is drawn from the mistaken request. The direct
+  by-ID privacy test remains an outstanding validation item.
+
+### Browser verification limits and remaining gates — 2026-12-24
+
+- The December 24 owner and invitee observations above are user-supplied
+  manual browser observations. They do not mean the assistant's isolated
+  hosted browser session can access the protected Preview.
+- Automated/direct assistant browser verification remains **BLOCKED by
+  Vercel Authentication / SSO** on Preview deployments, including
+  `dpl_5rohChgmUDq6Cwgj5AsqtKN6J1MJ`. The isolated browser is redirected to
+  the Vercel login page instead of the Shared Jar app. No protection setting
+  was changed and no public bypass was created.
+- The independent Phase 3 RLS/auth security audit remains
+  **PENDING / UNSIGNED — NOT APPROVED**. Passing CI and the Phase 3
+  project-owner validation PASS do not substitute for independent security
+  sign-off.
+- PR #11 manual UI checks remain **UNVERIFIED**: responsive layouts at the
+  required phone/tablet widths, keyboard/focus behavior, keyboard-open
+  spacing, and Android safe-area behavior have not been validated against
+  the application/device.
+- PR #10 and PR #11 must remain open as drafts. No merge or Production
+  rollout is authorized by these observations.
 
 ## GitHub Actions CI record — 2026-12-23
 
@@ -249,3 +315,28 @@ user approval are satisfied. Manual browser checks above remain **NOT TESTED**
 until actual user-supplied results are recorded. No auth, RLS, database,
 `main`, Production, Capacitor, or i18n changes are included in this
 documentation-only update.
+
+
+## Validation status update — 2026-12-24
+
+- **Latest PR #10 GitHub Actions CI:** Run **#66** (run ID
+  `51400501886`) completed with conclusion **SUCCESS** on head commit
+  `b50a48aa38f016e06b0e201d832fafabda5913ea`. The three jobs passed:
+  Documentation and Phase 3 Contract; Disposable RLS Invariants (isolated
+  T01–T14 suite); and Application Lint and Typecheck. This is automated CI
+  evidence only, not a substitute for the outstanding direct-by-ID privacy
+  test, hosted assistant browser access, or independent security audit.
+- **Independent Phase 3 RLS/auth audit:** PENDING / UNSIGNED — NOT APPROVED.
+- **Direct-by-ID privacy test:** INCOMPLETE / NOT YET EXECUTED.
+- **PR #11 manual UI verification:** UNVERIFIED (responsive layouts,
+  keyboard behavior, and Android safe-area behavior).
+- **Hosted Preview assistant-browser access:** BLOCKED by Vercel SSO on
+  protected Preview deployments, including
+  `dpl_5rohChgmUDq6Cwgj5AsqtKN6J1MJ`.
+- **Scope boundary:** this PR remains limited to its existing shared-bucket
+  allocation scope. Capacitor and i18n remain on hold. The Ethiopia phase,
+  including English, Amharic, and the Ethiopian calendar, remains planned as
+  a separate future phase and is not pulled into PR #10.
+- PR #10 and PR #11 remain open drafts. `main`, Production, all three test
+  accounts, Supabase schema/security/auth configuration, and deployment
+  configuration remain outside this documentation update.
