@@ -344,3 +344,14 @@ documentation-only update.
 - PR #10 and PR #11 remain open drafts. `main`, Production, all three test
   accounts, Supabase schema/security/auth configuration, and deployment
   configuration remain outside this documentation update.
+
+## Final documentation-commit CI verification — 2026-12-24
+
+- **Repository CI Run #70** (run ID `51590036195`) completed with conclusion **SUCCESS** on the exact documentation commit `c7a4f95e5cd469fd232903bf50fb679e1f2d3c54`.
+- Trigger: `pull_request`; branch: `phase5/pr6-shared-bucket-operations`; workflow: `.github/workflows/ci.yml`.
+- All three required jobs passed: **Application Lint and Typecheck**, **Disposable RLS Invariants** (isolated T01–T14 suite), and **Documentation and Phase 3 Contract**.
+- Run details: https://github.com/yibeltalsupernova/shared-jar-app/actions/runs/51590036195
+- This confirms automated checks for the documentation commit. It does **not** complete the direct-by-ID Personal Allowance privacy test, the independent Phase 3 RLS/auth audit, or outstanding hosted/device browser checks.
+- **Direct-by-ID privacy test: INCOMPLETE / NOT YET EXECUTED.**
+- **Independent Phase 3 RLS/auth audit: PENDING / UNSIGNED — NOT APPROVED.**
+- PR #10 and PR #11 remain open drafts. No merge, Production rollout, schema/auth/RLS change, Capacitor setup, or i18n work is authorized by this CI result.
