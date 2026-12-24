@@ -326,7 +326,7 @@ documentation-only update.
   T01–T14 suite); and Application Lint and Typecheck.
 - **Documentation-update CI:** Run **#67** (run ID `51589914216`) was
   created for documentation commit `975764166e6a46c23b6ac2f77bf6c2dda20e0448`
-  and was **IN PROGRESS** when rechecked. Some job steps were cancelled or skipped, so this run is not a pass. Automated CI
+  and later completed with conclusion **CANCELLED**. Its jobs did not complete the required checks, so this run is not a pass. Automated CI
   evidence, including Run #66, does not substitute for the outstanding
   direct-by-ID privacy test, hosted assistant browser access, or independent
   security audit.
