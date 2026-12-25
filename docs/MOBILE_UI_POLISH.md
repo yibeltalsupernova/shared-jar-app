@@ -173,3 +173,11 @@ No new browser run was performed for this documentation entry. The earlier Verce
 - This records automated CI only; it does not constitute responsive/accessibility browser verification or the separate Phase 3 RLS/auth audit sign-off.
 
 The manual browser checks listed above remain **NOT TESTED** pending real user-supplied results. PR #11 remains open as a draft. No changes were made to `main`, Production, authentication, RLS, database objects, Capacitor, or i18n.
+
+
+## Mobile navigation code-review correction — 2026-12-25
+
+Review found that the sidebar's links are now nested inside a semantic `nav` element, while the mobile overflow/flex styles were applied only to the outer `aside`. The inner navigation therefore did not explicitly form the intended horizontal scroll-content row.
+
+The mobile CSS now makes `.sidebar nav` a max-content-width flex row and keeps each navigation link non-shrinking and non-wrapping. The outer sidebar remains the horizontal scroll container. This is a code-level correction; real viewport/touch verification remains pending because the protected Preview browser has not been able to load the application.
+
