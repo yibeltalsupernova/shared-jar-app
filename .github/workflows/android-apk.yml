@@ -1,0 +1,72 @@
+name: Android Debug APK
+
+on:
+  push:
+    branches:
+      - phase6/android-apk-build
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  debug-apk:
+    name: Build and upload debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # The checked-in lockfile records the complete dependency manifest.
+      # Hydrate its package entries before npm ci so the clean install is reproducible.
+      - name: Hydrate npm lockfile
+        run: npm install --package-lock-only --ignore-scripts
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      - name: Build web application
+        run: npm run build
+
+      - name: Prepare generated Android platform
+        run: |
+          rm -f android/README.md
+          rmdir android 2>/dev/null || true
+          npx cap add android
+          npx cap sync android
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Upload downloadable debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: shared-jar-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
