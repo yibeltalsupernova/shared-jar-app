@@ -356,3 +356,53 @@ Read-only inspection of the disposable validation project confirmed:
 - Real-token API tests are recorded in validation sections 4A and 4F: new invitee sees shared buckets only, personal entries query returns `[]`, and other members' private ledger query returns `[]`.
 
 **Result: PASS for the current database privacy surface.** There are no current stored views or reporting queries to test; future reporting/query code must be reviewed when introduced.
+
+
+## 4G. Owner-private Personal Allowance RLS verification — 2026-12-25
+
+**Target:** disposable validation project `hupcrduvrzbxzvzykjgb`.  
+**Method:** read-only PostgreSQL role/JWT-claim simulation through the Supabase database connection. Each check ran in its own transaction with `SET LOCAL ROLE authenticated`, `request.jwt.claim.sub`, and `request.jwt.claims` set to the relevant test user's Auth UUID; each transaction ended with `ROLLBACK`. No rows, policies, schema, or configuration were changed.
+
+**Fixture identities:**
+- Household: `aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa`
+- Owner Auth UUID: `1894a0bc-29d4-4f14-a488-202b818d12fa`
+- Invitee Auth UUID: `c206a207-a5e9-4a65-9985-1692ae2a85c0`
+- Owner private bucket: `bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb4`
+- Invitee private bucket: `f4744d66-9140-4f9f-94d6-d08166ce676c`
+
+### Positive controls
+
+Under the owner's authenticated identity, the owner could read:
+- Owner private bucket: **1 row**
+- Owner private personal entries: **1 row**
+- Owner private bucket transactions: **1 row**
+
+Under the invitee's authenticated identity, the invitee could read:
+- Invitee's own private bucket: **1 row**
+- Household shared buckets: **3 rows**
+
+These controls establish that the test identities and fixture data were present and that the test did not simply hide all data.
+
+### Cross-member private-read checks
+
+Under the invitee's authenticated identity, queries targeting the owner's private bucket returned:
+
+| Resource | Invitee-visible rows | Result |
+|---|---:|---|
+| Owner private bucket | 0 | PASS |
+| Owner private personal entries | 0 | PASS |
+| Owner private bucket transactions | 0 | PASS |
+
+### RLS policy inspection
+
+Read-only catalog inspection confirmed RLS is enabled on `public.buckets`, `public.personal_entries`, and `public.bucket_transactions`.
+
+The active SELECT policy predicates were inspected:
+- `buckets_select_authorized`: active household membership and either a non-private bucket or ownership by `auth.uid()`.
+- `personal_entries_select_owner`: `owner_user_id = auth.uid()` and active household membership.
+- `bucket_transactions_select_authorized`: active household membership plus an associated bucket that is shared or owned by `auth.uid()`.
+
+No additional policy was created. No RLS policy, grant, migration, or application code was changed.
+
+**Disposition: PASS for the PostgreSQL authenticated-role/JWT-claim simulation of cross-member private reads, with positive controls.** This is database-role/RLS evidence, not a new authenticated PostgREST/browser HTTP result. The separate Chrome DevTools request attempt remained inconclusive because of CORS/response-body handling; it is not represented as a browser PASS. Existing real-token PostgREST evidence remains documented in section 4C.
+
