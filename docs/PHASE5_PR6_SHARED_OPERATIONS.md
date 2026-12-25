@@ -386,3 +386,17 @@ RLS was confirmed enabled on all three tables, and the existing SELECT policy pr
 
 **Disposition:** PASS for the PostgreSQL authenticated-role/JWT-claim RLS simulation, with positive controls. This is not an authenticated PostgREST/browser HTTP result. The earlier Chrome DevTools request remained inconclusive because of CORS and response-body handling; it must not be described as a browser PASS. Detailed SQL evidence is recorded in the documentation follow-up PR #12.
 
+
+
+## Auth session resilience code-review correction — 2026-12-25
+
+Code review found that `verifySession()` previously cleared the cached session for every failure from the Supabase Auth `/user` request. That included transient network and server failures, contradicting the documented behavior that temporary outages must not sign users out.
+
+The implementation now distinguishes:
+- Definitive invalid/rejected authentication responses (HTTP 400/401/403): clear the matching cached session.
+- Network failures and other Auth server errors: preserve the matching cached session and propagate the error so protected Data API calls remain blocked until live verification succeeds.
+- Stale verification responses for a session that has since changed: do not clear or overwrite the newer session.
+- A successful `/user` response with a missing or mismatched user ID: clear the matching session.
+
+A CI contract assertion was added to guard the distinction. Runtime behavior is not claimed as independently exercised by a dedicated unit test; the updated repository CI run is the verification gate for this change.
+
