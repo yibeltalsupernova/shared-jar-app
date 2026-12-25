@@ -17,7 +17,7 @@ The `Android Debug APK` workflow runs on pushes to `phase6/android-apk-build`, p
 2. Install dependencies with `npm ci`.
 3. Build the Vite web application into `dist/`.
 4. Generate the Android platform with Capacitor and sync the web assets.
-5. Set up Java 21 and the Android SDK.
+5. Set up Java 21, initialize Android command-line tools, and install platform-tools, Android API 35, and build-tools 35.0.0.
 6. Run Gradle `assembleDebug`.
 7. Upload `app-debug.apk` as the `shared-jar-debug-apk` artifact.
 
