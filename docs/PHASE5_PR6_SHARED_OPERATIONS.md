@@ -367,3 +367,22 @@ documentation-only update.
 - **Direct-by-ID privacy test: INCOMPLETE / NOT YET EXECUTED.**
 - **Independent Phase 3 RLS/auth audit: PENDING / UNSIGNED — NOT APPROVED.**
 - PR #10 and PR #11 remain open drafts. No merge, Production rollout, schema/auth/RLS change, Capacitor setup, or i18n work is authorized by this CI result.
+
+
+## Supplemental private-by-ID RLS verification — 2026-12-25
+
+A read-only PostgreSQL authenticated-role/JWT-claim simulation was run directly against the disposable validation project `hupcrduvrzbxzvzykjgb`. Each query used `SET LOCAL ROLE authenticated`, set the owner or invitee JWT subject/claims, and rolled back its transaction.
+
+Positive controls confirmed:
+- Owner could read the target private bucket, its personal entries, and its bucket transactions (one row in each table).
+- Invitee could read their own private bucket (one row) and all three household-shared buckets.
+
+Cross-member checks, using the invitee identity and the owner's exact private bucket ID, returned:
+- Owner private bucket: **0 rows**.
+- Owner private personal entries: **0 rows**.
+- Owner private bucket transactions: **0 rows**.
+
+RLS was confirmed enabled on all three tables, and the existing SELECT policy predicates were inspected. No policies, grants, schema, data, or application code were changed.
+
+**Disposition:** PASS for the PostgreSQL authenticated-role/JWT-claim RLS simulation, with positive controls. This is not an authenticated PostgREST/browser HTTP result. The earlier Chrome DevTools request remained inconclusive because of CORS and response-body handling; it must not be described as a browser PASS. Detailed SQL evidence is recorded in the documentation follow-up PR #12.
+
