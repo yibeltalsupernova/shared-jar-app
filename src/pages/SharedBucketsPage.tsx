@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { CircleDot } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
 import { getActiveHouseholds, getActiveMembers, type HouseholdWithMembership, type Membership } from '../lib/households';
 import { getSharedActivity, getSharedBuckets, type SharedActivityEvent, type SharedBucket, type SharedBucketType } from '../lib/sharedBuckets';
@@ -48,6 +49,9 @@ export function SharedBucketsPage() {
   const [message, setMessage] = useState('');
   const [amounts, setAmounts] = useState<Record<string, string>>({});
   const [memos, setMemos] = useState<Record<string, string>>({});
+  const [activityOpen, setActivityOpen] = useState<Record<string, boolean>>({});
+  const [activityCount, setActivityCount] = useState<Record<string, number>>({});
+  const [activeBucket, setActiveBucket] = useState<SharedBucketType>(BUCKETS[0].type);
 
   const load = useCallback(async () => {
     if (!session?.user.id) return;
@@ -131,18 +135,41 @@ export function SharedBucketsPage() {
         return (
           <article className="shared-household-panel" key={item.household.id}>
             <div className="shared-household-heading">
-              <div>
+              <div className="shared-household-title">
                 <h2>{item.household.name}</h2>
-                <p>{item.household.currency} · {isOwner ? 'Owner' : 'Member'}</p>
+                <span className="shared-role-pill" aria-label={`Your role: ${isOwner ? 'Owner' : 'Member'}`}>{isOwner ? 'Owner' : 'Member'}</span>
+                <p>{item.household.currency}</p>
               </div>
               <Link className="subtle-link" to="/app/household">Household members</Link>
             </div>
 
+            <div className="shared-bucket-tabs" role="tablist" aria-label="Shared bucket sections">
+              {BUCKETS.map((definition) => (
+                <button
+                  key={definition.type}
+                  id={`shared-bucket-tab-${item.household.id}-${definition.type}`}
+                  className={`shared-bucket-tab${activeBucket === definition.type ? ' is-active' : ''}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeBucket === definition.type}
+                  aria-controls={`shared-bucket-panel-${item.household.id}-${definition.type}`}
+                  onClick={() => setActiveBucket(definition.type)}
+                >
+                  {definition.type === 'fixed_obligations' ? 'Fixed' : definition.type === 'safety_reserve' ? 'Safety' : 'Goals'}
+                </button>
+              ))}
+            </div>
             <div className="shared-bucket-grid">
               {BUCKETS.map((definition) => {
                 const bucket = buckets.find((candidate) => candidate.bucket_type === definition.type);
                 return (
-                  <section className="shared-bucket-card" key={definition.type}>
+                  <section
+                    className={`shared-bucket-card${activeBucket === definition.type ? ' is-mobile-active' : ''}`}
+                    key={definition.type}
+                    id={`shared-bucket-panel-${item.household.id}-${definition.type}`}
+                    role="tabpanel"
+                    aria-labelledby={`shared-bucket-tab-${item.household.id}-${definition.type}`}
+                  >
                     <p className="shared-bucket-kind">{definition.title}</p>
                     {bucket ? (
                       <>
@@ -189,7 +216,7 @@ export function SharedBucketsPage() {
                           {(transactions[bucket.id] || []).length === 0 ? (
                             <p className="shared-activity-empty">No ledger entries yet.</p>
                           ) : (
-                            <ol>
+                            <ol aria-label={`${definition.title} recent allocations`}>
                               {(transactions[bucket.id] || []).map((transaction) => (
                                 <li key={transaction.id}>
                                   <span>{transaction.memo || transaction.transaction_type.replaceAll('_', ' ')}</span>
@@ -214,30 +241,35 @@ export function SharedBucketsPage() {
 
             <section className="shared-activity">
               <div className="shared-activity-heading">
-                <h3>Shared activity</h3>
-                <span>Visible to active members</span>
+                <div><h3>Shared activity</h3><span>{activity.length} recent updates</span></div>
+                {activity.length > 0 && <button className="activity-toggle" type="button" aria-expanded={Boolean(activityOpen[item.household.id])} aria-controls={`shared-activity-${item.household.id}`} onClick={() => setActivityOpen((current) => ({ ...current, [item.household.id]: !current[item.household.id] }))}>
+                  {activityOpen[item.household.id] ? 'Hide updates' : 'Show updates'}
+                </button>}
               </div>
               {activity.length === 0 ? (
                 <p className="shared-activity-empty">Shared updates will appear here as your household plan takes shape.</p>
-              ) : (
-                <ol className="shared-activity-list">
-                  {activity.map((event) => (
-                    <li key={event.id}>
-                      <div>
-                        <p>{event.summary}</p>
-                        <span>{event.actor_user_id ? actorNames.get(event.actor_user_id) || 'Household member' : 'Household update'}</span>
-                      </div>
-                      <time dateTime={event.created_at}>{formatDate(event.created_at)}</time>
-                    </li>
-                  ))}
-                </ol>
-              )}
+              ) : activityOpen[item.household.id] ? (
+                <div id={`shared-activity-${item.household.id}`}>
+                  <ol className="shared-activity-list">
+                    {activity.slice(0, activityCount[item.household.id] || 5).map((event) => (
+                      <li key={event.id}>
+                        <CircleDot className="activity-row-marker" size={13} strokeWidth={2} aria-hidden="true" />
+                        <div className="activity-row-content"><p>{event.summary}</p><span>{event.actor_user_id ? actorNames.get(event.actor_user_id) || 'Household member' : 'Household update'}</span></div>
+                        <time dateTime={event.created_at}>{formatDate(event.created_at)}</time>
+                      </li>
+                    ))}
+                  </ol>
+                  <div className="activity-pagination">
+                    <span>Showing {Math.min(activity.length, activityCount[item.household.id] || 5)} of {activity.length}</span>
+                    {(activityCount[item.household.id] || 5) < activity.length && <button className="secondary-button" type="button" onClick={() => setActivityCount((current) => ({ ...current, [item.household.id]: (current[item.household.id] || 5) + 5 }))}>Load {Math.min(5, activity.length - (activityCount[item.household.id] || 5))} more</button>}
+                  </div>
+                </div>
+              ) : null}
             </section>
           </article>
         );
       })}
 
-      <p className="scope-note">Shared allocations are recorded through the authorized ledger operation. Personal Allowance remains in its separate private area and is not included in shared buckets or shared activity.</p>
     </section>
   );
 }
