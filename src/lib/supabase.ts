@@ -104,19 +104,27 @@ async function verifySession(): Promise<AuthSession | null> {
     session = await refreshSession();
     if (!session?.access_token) return null;
   }
+  let user: AuthUser;
   try {
-    const user = await authRequest<AuthUser>('user', undefined, session.access_token);
-    if (!user.id || (session.user.id !== 'recovery-session' && user.id !== session.user.id)) {
-      throw new Error('The signed-in account could not be verified.');
-    }
+    user = await authRequest<AuthUser>('user', undefined, session.access_token);
+  } catch (error) {
+    // A rejected/invalid access token is definitive; network failures and
+    // Auth server errors are transient and must not erase a cached session.
     if (currentSession?.access_token !== session.access_token) return currentSession;
-    const verified = { ...session, user };
-    persist(verified);
-    return verified;
-  } catch {
+    if (error instanceof AuthRequestError && [400, 401, 403].includes(error.status)) {
+      persist(null);
+      return null;
+    }
+    throw error;
+  }
+  if (!user.id || (session.user.id !== 'recovery-session' && user.id !== session.user.id)) {
     if (currentSession?.access_token === session.access_token) persist(null);
     return null;
   }
+  if (currentSession?.access_token !== session.access_token) return currentSession;
+  const verified = { ...session, user };
+  persist(verified);
+  return verified;
 }
 function initialize(): AuthSession | null {
   if (initialized) return currentSession;
