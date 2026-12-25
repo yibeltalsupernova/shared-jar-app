@@ -70,6 +70,9 @@ for token in ("async function verifySession()", "authRequest<AuthUser>('user', u
               "session = await refreshSession()", "class AuthRequestError",
               "else throw error", "error.status)) persist(null)"):
     require(token in SUPABASE, f"live Auth session lifecycle guard missing: {token}")
+require("if (error instanceof AuthRequestError && [400, 401, 403].includes(error.status))" in SUPABASE
+        and "throw error;" in SUPABASE,
+        "live Auth verification must clear only definitively rejected sessions and preserve cached sessions on transient failures")
 require("supabase.verifySession()" in AUTH_PROVIDER and "window.setInterval" in AUTH_PROVIDER
         and "window.addEventListener('focus'" in AUTH_PROVIDER
         and "setSession(supabase.getSession())" in AUTH_PROVIDER,
