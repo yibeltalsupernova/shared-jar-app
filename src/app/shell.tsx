@@ -10,7 +10,8 @@ export function AppLayout() {
   const navigate = useNavigate();
   async function signOut() { try { await supabase.signOut(); navigate('/login',{replace:true}); } catch (error) { console.error('Sign out failed', error); } }
   return <div className="app-shell">
-    <header className="topbar"><span className="brand-mark">SJ</span><span className="brand-name">Shared Jar</span><span className="topbar-note">A calmer way to plan together</span><button className="text-button" onClick={signOut}>Sign out</button></header>
-    <div className="app-body"><aside className="sidebar" aria-label="Main navigation"><p className="nav-label">HOUSEHOLD</p>{links.map(([label,to])=><NavLink key={to} to={to} end={to==='/app'} className={({isActive})=>isActive?'nav-link active':'nav-link'}>{label}</NavLink>)}</aside><main className="main-content"><Outlet /></main></div>
+    <a className="skip-link" href="#main-content">Skip to content</a>
+    <header className="topbar"><span className="brand-mark" aria-hidden="true">SJ</span><span className="brand-name">Shared Jar</span><span className="topbar-note">A calmer way to plan together</span><button className="text-button" onClick={signOut}>Sign out</button></header>
+    <div className="app-body"><aside className="sidebar"><nav aria-label="Main navigation"><p className="nav-label">HOUSEHOLD</p>{links.map(([label,to])=><NavLink key={to} to={to} end={to==='/app'} className={({isActive})=>isActive?'nav-link active':'nav-link'}>{label}</NavLink>)}</nav></aside><main id="main-content" className="main-content" tabIndex={-1}><Outlet /></main></div>
   </div>;
 }
