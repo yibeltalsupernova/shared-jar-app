@@ -5,10 +5,12 @@ export type SharedBucketType = 'fixed_obligations' | 'safety_reserve' | 'future_
 export type SharedBucket = {
   id: string;
   household_id: string;
+  owner_user_id: null;
   bucket_type: SharedBucketType;
   label: string;
   target_amount: number | string;
   balance: number | string;
+  is_private: false;
   created_at: string;
 };
 
