@@ -267,3 +267,20 @@ button, input, select, textarea, .nav-link, .text-button, .primary-button, .seco
   box-shadow: 0 2px 12px rgb(0 0 0 / 16%);
 }
 .skip-link:focus { transform: translateY(0); }
+
+
+/* The sidebar now contains a nav wrapper; make that wrapper the horizontal
+   scroll-content row so its links do not wrap inside the flex sidebar. */
+@media (max-width: 760px) {
+  .sidebar nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: max-content;
+    min-width: max-content;
+  }
+  .sidebar nav .nav-link {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}
