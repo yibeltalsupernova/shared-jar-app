@@ -5,3 +5,12 @@ dist/
 !.env.example
 *.local
 .DS_Store
+
+# Capacitor / Android local build state
+android/.gradle/
+android/.idea/
+android/local.properties
+android/**/build/
+android/captures/
+android/.externalNativeBuild/
+android/.cxx/
